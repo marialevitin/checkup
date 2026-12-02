@@ -78,6 +78,10 @@ h2{font-weight:400;color:var(--navy);font-size:27px;line-height:1.2;margin-botto
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pair .opt{justify-content:center;text-align:center}
 .pair .opt .mark{display:none}
+.pair.age{grid-template-columns:repeat(6,1fr)}
+.pair.age .opt{grid-column:span 2}
+.pair.age .opt:nth-child(n+4){grid-column:span 3}
+.agenote{font-size:14px;color:var(--muted);background:#F4E6DA;border-radius:12px;padding:10px 14px;margin-top:12px;line-height:1.45}
 .label{font-size:14px;color:var(--muted);margin:18px 0 8px}
 textarea.on+.tahint{display:block}
 .tahint{display:none;font-size:13px;color:var(--mute,#8a877f);margin:-2px 2px 4px}
@@ -485,6 +489,8 @@ const B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';con
 const fullOpts=q=>q.o.filter(o=>o.v!==undefined);
 const filtOpts=q=>q.o.filter(o=>o.v!==undefined&&(!o.only||o.only===S.teen));
 const BK=['b1','b2','b3','b4','b5'];
+const AGES=[{v:'u',t:'младше 12'},{v:'a',t:'12–13'},{v:'b',t:'14–15'},{v:'c',t:'16–17'},{v:'o',t:'18 и старше'}];
+const AGE_I=['','u','a','b','c','o'];
 function encAns(){
   const bits=[];const put=(v,n)=>{for(let k=n-1;k>=0;k--)bits.push((v>>k)&1);};
   put(S.parent==='m'?1:0,1);put(S.teen==='f'?1:0,1);
@@ -495,6 +501,7 @@ function encAns(){
     b.qs.forEach(q=>{const key=b.id+'_'+q.k;const fo=fullOpts(q);
       if(q.type==='multi'){const a=ans[key]||[];fo.forEach(o=>bits.push(a.includes(o.v)?1:0));}
       else{let idx=0;if(ans[key+'_i']!=null){const o=filtOpts(q)[ans[key+'_i']];idx=fo.indexOf(o)+1;}put(idx,4);}});});
+  put(Math.max(0,AGE_I.indexOf(ans.age||'')),3);
   let out='';for(let k=0;k<bits.length;k+=6){let v=0;for(let j=0;j<6;j++)v=(v<<1)|(bits[k+j]||0);out+=B64[v];}
   return ENC_V+out;}
 function decAns(code){
@@ -510,22 +517,47 @@ function decAns(code){
     b.qs.forEach(q=>{const key=b.id+'_'+q.k;const fo=fullOpts(q);
       if(q.type==='multi'){const arr=[];fo.forEach(o=>{if(get(1))arr.push(o.v);});if(arr.length)a[key]=arr;}
       else{const idx=get(4);if(idx&&fo[idx-1]){const o=fo[idx-1];a[key]=o.v;a[key+'_i']=filtOpts(q).indexOf(o);}}});});
+  const ag=AGE_I[get(3)];if(ag)a.age=ag;
   return a;}
 function botCode(r){
   const c={alive:'a',tense:'t',broken:'b'}[r.contact];
   const h=r.hard?(r.hard.id==='motivation'?(r.mot.study&&!r.mot.int?'u':'m'):{future:'f',responsibility:'r'}[r.hard.id]):'n';
   const z=r.red?'r':r.grey?'g':'0';
-  return 'ck_'+c+'_'+h+'_'+S.parent+S.teen+'_'+z+'_'+encAns();}
+  return 'ck_'+c+'_'+h+'_'+S.parent+S.teen+(ans.age||'0')+'_'+z+'_'+encAns();}
 function openBot(r){botLink(botCode(r));}
 function openHelp(){botLink('help');}
 function post(o){try{fetch(STATS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)});}catch(e){}}
+/* понятная строка для таблицы статистики: [название столбца, ответ словами] в постоянном порядке */
+function readable(r){const clean=x=>T(String(x||'')).replace(/<[^>]+>/g,'').trim();
+  const lab=(opts,v)=>{const o=opts.find(o=>o.v===v);return o?clean(o.t):(v===undefined||v===null?'':String(v));};
+  const SHORT={s:'Ситуация',sph:'Сферы',p:'Позиция родителя',a:'Главная тревога',d:'Чего не хватает',rf:'Как часто говорят',rt:'Как проходят разговоры'};
+  const BN={future:'Будущее',motivation:'Мотивация',responsibility:'Самостоятельность'};
+  const CN={alive:'живой',tense:'напряженный',broken:'прерывается'};
+  const AN={rel:'страх за отношения',wellbeing:'тревога за состояние',guilt:'чувство вины',future:'тревога за будущее',world:'тревога неопределенности',eval:'оглядка на других'};
+  const rows=[['Дата',new Date().toISOString().slice(0,10)],
+    ['Кто',(S.parent==='m'?'папа':'мама')+' + '+(S.teen==='f'?'дочь':'сын')],
+    ['Возраст',(AGES.find(a=>a.v===ans.age)||{t:''}).t],
+    ['Контакт',CN[r.contact]||r.contact||''],
+    ['Самая напряженная тема',r.hard?r.hard.name:'явной нет'],
+    ['Главная тревога (в итогах)',AN[r.anx]||'']];
+  const BS=['Рассказывает сам','Придет, если серьезное','Ссоры','Ссоры vs полгода назад','Темы кроме учебы','Общие дела'];
+  BARO.forEach((b,i)=>rows.push(['Контакт: '+BS[i],lab(b.o,ans[b.key])]));
+  BLOCKS.forEach(b=>{const skip=!!ans[b.id+'_skip'];
+    b.qs.forEach(q=>{const key=b.id+'_'+q.k;let v=ans[key],t='';
+      if(skip)t='тема пропущена';
+      else if(Array.isArray(v))t=v.map(x=>lab(fullOpts(q),x)).filter(Boolean).join('; ');
+      else if(v===undefined)t='не спрашивали';
+      else t=lab(fullOpts(q),v);
+      if(!skip&&ans[key+'_txt'])t+=(t?' | ':'')+'свои слова: '+clean(ans[key+'_txt']);
+      rows.push([BN[b.id]+': '+(SHORT[q.k]||q.k),t]);});});
+  return rows;}
 function sendStats(r){
   if(!STATS_URL||ans._sent||ans._link)return;ans._sent=1;save();
   const a={};Object.keys(ans).forEach(k=>{if(/^risk_/.test(k)||/_i$/.test(k)||k[0]==='_')return;a[k]=ans[k];});
   post({kind:'answers',v:3,day:new Date().toISOString().slice(0,10),parent:S.parent,teen:S.teen,
-    contact:r.contact,hard:r.hard?r.hard.id:'none',anx:r.anx||'',answers:a});
+    contact:r.contact,hard:r.hard?r.hard.id:'none',anx:r.anx||'',answers:a,rows:readable(r)});
   const rk=marked();
-  if(rk.length)setTimeout(()=>post({kind:'risk',v:3,items:rk}),1500+Math.random()*4000);}
+  if(rk.length)setTimeout(()=>post({kind:'risk',v:3,items:rk,labels:rk.map(k=>T(RISKS[k].t).replace(/<[^>]+>/g,''))}),1500+Math.random()*4000);}
 function save(){if(ans._link||i<=1)return; /* вступление и настройку не сохраняем, чтобы не затереть прогресс */const j=JSON.stringify({i,ans,hist,S,t:Date.now()});
   try{localStorage.setItem(LS,j);}catch(e){}
   if(TG&&TG.CloudStorage&&j.length<4000){try{TG.CloudStorage.setItem(LS,j,()=>{});}catch(e){}}}
@@ -596,12 +628,17 @@ function render(){
     sc.innerHTML=`<div class="section-tag">Для начала</div><div class="q">Чтобы вопросы звучали по-человечески</div>
       <div class="label">Я</div><div class="pair" id="p1"></div>
       <div class="label">Мой подросток</div><div class="pair" id="p2"></div>
+      <div class="label">Сколько лет вашему подростку?</div><div class="pair age" id="p3"></div>
+      <div class="agenote" id="agenote" style="display:none"></div>
       <div class="center"><button class="btn" id="go" disabled>Дальше <span class="arrow"></span></button></div>`;
-    const chk=()=>{sc.querySelector('#go').disabled=!(ans.parent&&ans.teen);};
+    const chk=()=>{sc.querySelector('#go').disabled=!(ans.parent&&ans.teen&&ans.age);
+      const n=sc.querySelector('#agenote');const w=ans.age==='u'?'еще':ans.age==='o'?'уже':'';
+      n.style.display=w?'block':'none';if(w)n.textContent='Опросник собран для родителей подростков 12–17 лет. Вы можете его пройти, но некоторые вопросы могут быть для вас '+w+' не актуальны.';};
     const set=(w,key,opts)=>opts.forEach(o=>{const b=optBtn(o);if(ans[key]===o.v)b.classList.add('sel');
       b.onclick=()=>{ans[key]=o.v;[...w.children].forEach(c=>c.classList.remove('sel'));b.classList.add('sel');chk();};w.appendChild(b);});
     set(sc.querySelector('#p1'),'parent',[{v:'f',t:'мама'},{v:'m',t:'папа'}]);
     set(sc.querySelector('#p2'),'teen',[{v:'m',t:'сын'},{v:'f',t:'дочь'}]);
+    set(sc.querySelector('#p3'),'age',[AGES[1],AGES[2],AGES[3],AGES[0],AGES[4]]);
     chk();sc.querySelector('#go').onclick=()=>{S.parent=ans.parent;S.teen=ans.teen;next();};
   }
   else if(st.type==='part'){

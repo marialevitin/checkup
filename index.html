@@ -35,6 +35,8 @@ body{font-family:var(--f);color:var(--ink);line-height:1.5;font-size:17px;min-he
 .meta{display:flex;justify-content:space-between;align-items:center;margin:10px 28px 0;font-size:13px;color:var(--muted);min-height:20px}
 .back{background:none;border:none;color:var(--muted);font:inherit;cursor:pointer;padding:4px 0;visibility:hidden}
 .back.on{visibility:visible}
+.own{font-style:italic;color:var(--ink)}
+.backbottom{margin-top:14px}
 .back:hover{color:var(--navy)}
 main{flex:1}
 .screen{padding:20px 28px 34px;animation:in .45s ease}
@@ -88,12 +90,13 @@ textarea.on+.tahint{display:block}
 textarea{width:100%;min-height:76px;border:1px solid var(--line);background:#FBFAF8;border-radius:10px;padding:12px 14px;font-family:var(--f);font-size:16px;color:var(--ink);resize:vertical;display:none}
 textarea.on{display:block;animation:in .3s ease}
 textarea:focus{outline:none;border-color:var(--navy)}
-.care{position:relative;background:var(--card);border:1px solid var(--line);padding:18px 20px 18px 28px;margin-top:18px}
-.care:before{content:"";position:absolute;left:0;top:-1px;bottom:-1px;width:7px;background:var(--red)}
+.care{position:relative;background:var(--card);border:2px solid var(--red);border-radius:10px;padding:18px 20px;margin-top:18px}
 .care .semi{color:var(--red)}
-.redbox{position:relative;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px 18px 28px;overflow:hidden}
-.redbox:before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--red)}
-.redbox .rt{color:var(--red)}
+.redbox{position:relative;background:var(--card);border:2px solid var(--red);border-radius:10px;padding:18px 20px;overflow:hidden}
+.res-block .redbox .rt,.redbox .rt{color:var(--red)}
+.redbox .spec .who{color:var(--red)}
+.redbox .spec .w{color:var(--ink);font-weight:600;font-size:15px}
+.btn.redbtn{background:var(--red);border-color:var(--red);color:#fff}
 .redbox .semi{color:var(--red)}
 .redbox .who{color:var(--red)}
 .care p+p{margin-top:10px}
@@ -136,6 +139,22 @@ textarea:focus{outline:none;border-color:var(--navy)}
 .tiny{font-size:13px;color:var(--muted);text-align:center;margin-top:18px}
 .ohead{font-family:var(--f);font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute,#8a877f);margin:14px 2px 2px}
 .savebtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.rest{margin-top:14px}
+.rest>summary{list-style:none;cursor:pointer;text-align:center;color:var(--navy);font-size:15px;padding:12px;border:1px dashed var(--line);border-radius:10px;background:var(--card)}
+.rest>summary::-webkit-details-marker{display:none}
+.rest>summary:after{content:" ▾"}
+.rest[open]>summary:after{content:" ▴"}
+.rest[open]>summary{margin-bottom:6px}
+@media print{.rest>summary{display:none}}
+.spec p+p{margin-top:8px}
+.wholist{margin:4px 0 6px 18px;padding:0;color:var(--red)}
+.wholist li{margin:3px 0}
+ol.steps,ul.steps{margin:0 0 0 20px;padding:0}
+ul.steps li::marker{color:var(--red)}
+ul.steps li{margin:6px 0}
+ol.steps li{margin:6px 0}
+ol.steps li::marker{color:var(--red);font-weight:700}
+.linkbtn{color:var(--ink,#14315E);font-size:15px;text-decoration:underline;text-underline-offset:3px;opacity:.8}
 @media print{html,body{background:#fff!important}body{display:block!important;padding:0!important;min-height:0!important}.app{display:block!important;overflow:visible!important;box-shadow:none!important;max-width:100%!important;min-height:0!important;background:#fff!important}.screen{animation:none!important;padding:0!important}#progress,#back,.btn,button,.tiny,.toast,.savebtns,.noprint{display:none!important}
  .rb,.offer,.redbox,.topic .sec{break-inside:avoid;page-break-inside:avoid}.rb.topic{break-inside:auto;page-break-inside:auto}.printonly{display:block!important}.rt,.topic .th,.topic .lbl,.offer .ot{break-after:avoid;page-break-after:avoid}.res-block{break-inside:auto}.res-block>.rt{break-after:avoid}.topic .help .btn{display:none!important}a{color:inherit;text-decoration:none}}
 .printonly{display:none}
@@ -194,6 +213,8 @@ function T(s){
 }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[{}\[\]]/g,c=>'&#'+c.charCodeAt(0)+';');}
 const OTHER={v:'other',t:'Другое, напишу своими словами',other:true};
+function ownTxt(key){const v=ans[key],t=(ans[key+'_txt']||'').trim();if(!t)return '';const on=Array.isArray(v)?v.includes('other'):v==='other';return on?esc(t):'';}
+const ownLine=(lbl,t)=>'<span class="ans">'+lbl+'</span> <span class="own">«'+t+'»</span>';
 const NONE={v:'none',t:'Ничего из этого',excl:true};
 
 /* ===== Барометр ===== */
@@ -268,7 +289,7 @@ const RISK_SOCIAL=[
  {v:'s5',sev:'r',t:'Похоже, {он|она} под чьим-то сильным влиянием, и это меня пугает',
    who:'Психолог, который работает с подростками и семьями. Если вам страшно за {его|ее} безопасность прямо сейчас, экстренные службы.',how:'Сначала сходите к психологу сами. Не давите и не запрещайте резко: это может укрепить их связь, а не вашу. Сохраняйте контакт и интерес к тому, что подростка там привлекает.'},
  {v:'s9',sev:'r',t:'Попал{|а} в плохую компанию: {его|ее} подталкивают к асоциальным или незаконным поступкам',
-   who:'Психолог. Если есть признаки преступлений, полиция или юрист.',how:'Сохраняйте контакт: подростку важно знать, что дома его не отвергнут.'},
+   who:'Психолог. Если есть признаки преступлений, полиция или юрист.',how:'Не запрещайте резко и не ругайте друзей: так подросток скорее выберет их, а не вас. Интересуйтесь, что {его|ее} там привлекает: принятие, внимание, ощущение взрослости. Договоритесь о безопасности: где {он|она}, с кем, как с {ним|ней} связаться.</p><p>Если появились деньги или вещи непонятного происхождения, вещества или подростка втягивают в потенциально незаконную деятельность, это повод обратиться в полицию или к юристу.'},
  {v:'s6',sev:'g',t:'Не ходит или отказывается ходить в школу уже несколько недель',
    who:'Психолог или психотерапевт. Классный руководитель, чтобы понять, что происходит в классе.',how:'Подросток должен чувствовать, что вы на его стороне. Без давления выясните, что именно мешает: не «почему ты не ходишь», а «что в школе сейчас самое тяжелое?». Честно поговорите с классным руководителем. Пока причина непонятна, не заставляйте силой: это часто усиливает тревогу.'},
  {v:'s7',sev:'g',t:'Почти не выходит из комнаты, {перестал|перестала} общаться с друзьями',
@@ -276,10 +297,64 @@ const RISK_SOCIAL=[
  {v:'s8',sev:'g',t:'Систематически врет',
    who:'Семейный психолог: поможет сформулировать вашу позицию и может стать посредником в договоренностях.',how:'Договаривайтесь о правилах в спокойное время, а не во время ссоры. Объясните, зачем нужно каждое требование, особенно правила безопасности. Правило должно быть понятным, выполнимым и общим для всех взрослых в доме, а последствия нарушения обсуждаются заранее.'},
  {v:'s10',sev:'r',t:'Не ночует дома без предупреждения или пропадает со связи',
-   who:'Полиция, если ситуация экстренная: вы не знаете, где подросток, и не можете с ним связаться. Семейный психолог, если это повторяется: он поможет восстановить доверие и контакт и научиться слышать друг друга.',how:'Если подросток пропал со связи, не ждите: обзвоните его друзей и обратитесь в полицию. Когда он вернется, начните с безопасности, а не с наказания: договоритесь, где он будет, как с ним связаться и во сколько он напишет.'}
+   who:'Полиция, если ситуация экстренная: вы не знаете, где подросток, и не можете с ним связаться. Семейный психолог, если это повторяется: он поможет восстановить доверие и контакт и научиться слышать друг друга.',how:'Если подросток систематически задерживается и при этом не выходит на связь, это повод обратиться к семейному психологу и выстроить новые договоренности. Когда он вернется, начните с безопасности, а не с наказания: договоритесь, где он будет, как с ним связаться и во сколько он напишет.'}
 ];
 const RISKS={};[...RISK_HEALTH,...RISK_SOCIAL].forEach(o=>RISKS[o.v]=o);
+/* Кому обратиться списком: порядок = порядок действий */
+const WHO_LIST={
+ h1:['Срочно: психиатр или психотерапевт, работающий с подростками'],
+ h2:['Психотерапевт или психиатр, работающий с подростками'],
+ h9:['Психиатр или психотерапевт: оценить, нет ли депрессии','Психолог: поддержка'],
+ h3:['Специалист по расстройствам пищевого поведения (психиатр или психотерапевт)','Педиатр: проверить здоровье'],
+ h4:['Нарколог, работающий с подростками','Психолог'],
+ h5:['Педиатр или терапевт, если есть астма или другие проблемы с легкими','Нарколог, если непонятно, что именно в вейпе'],
+ h6:['Невролог: он посмотрит и при необходимости направит дальше, к сомнологу, на анализы или к психологу'],
+ h7:['Психолог, если за две недели не становится легче','Психиатр или психотерапевт, если состояние ухудшается или появились признаки, при которых нужна срочная помощь: разговоры о том, что не хочется жить, или самоповреждения'],
+ h8:['Психолог','Психиатр, если вспышки частые, с разрушениями или угрозами'],
+ s1:['В первую очередь классный руководитель и администрация школы: они при необходимости подключат школьного психолога','Психолог для подростка, если ему тяжело или он сам просит помощи','Полиция, если травля вне школы и есть угрозы'],
+ s2:['Полиция, если есть угроза жизни и здоровью','Психолог для подростка','Юрист, если понадобится'],
+ s3:['Полиция или служба защиты детей в интернете вашей страны','Психолог'],
+ s4:['Полиция','Психолог: помочь справиться с испугом'],
+ s5:['Психолог, который работает с подростками и семьями','Экстренные службы, если вам страшно за {его|ее} безопасность прямо сейчас'],
+ s9:['Психолог, лучше сначала для вас','Полиция или юрист, если есть признаки преступлений'],
+ s6:['Психолог или психотерапевт','Классный руководитель: понять, что происходит в классе'],
+ s7:['Психолог, сначала для вас, если контакт не восстанавливается','Психиатр или психотерапевт, если подросток не выходит днями и пропускает школу'],
+ s8:['Семейный психолог: поможет сформулировать вашу позицию и может стать посредником в договоренностях'],
+ s10:['Полиция, если за пару часов не удалось выяснить, где подросток, и это на {него|нее} не похоже','Семейный психолог, если подросток систематически задерживается и не выходит на связь: он поможет выстроить новые договоренности, восстановить доверие и контакт']};
+function whoHtml(v){const l=WHO_LIST[v]||[RISKS[v].who];return l.length>1?'<ul class="wholist">'+l.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<div class="who">'+l[0]+'</div>';}
+/* Ближайшие шаги для красной зоны: сначала безопасность и источник проблемы, потом специалисты и поддержка */
+const STEP_SRC={
+ s2:'Обеспечить безопасность: при угрозе жизни и здоровью обратиться в полицию и не оставлять подростка {одного|одну} с ситуацией.',
+ s10:'Если подросток не вернулся к оговоренному времени и не выходит на связь, продолжайте пытаться с {ним|ней} связаться, потом звоните друзьям и их родителям. Если за пару часов не удалось выяснить, где {он|она}, и это на {него|нее} не похоже, особенно ночью или если вас уже что-то тревожило, обращайтесь в полицию, даже если не прошло 24 часов.',
+ s3:'Остановить шантаж: не платить, не выполнять требования, сохранить переписку и обратиться в полицию.',
+ s4:'Обратиться в полицию, сменить пароли и предупредить банк.',
+ s1:'Остановить травлю: идти к классному руководителю и администрации школы, а если травля вне школы и есть угрозы, в полицию.',
+ s9:'Обратиться к психологу, лучше сначала самим: он поможет разобраться с вашими страхами, чего именно вы боитесь и действительно ли эта компания опасна, и выстроить границы так, чтобы запреты не толкали подростка еще ближе к этой компании.'};
+const STEP_SPEC={
+ h3:'Записаться к специалисту по расстройствам пищевого поведения и к педиатру.',
+ h4:'Записаться к наркологу, работающему с подростками. Сначала можно сходить самим.',
+ h9:'Записаться к психиатру или психотерапевту: оценить, нет ли депрессии.',
+ s5:'Сходить к психологу, который работает с подростками и семьями. Сначала можно самим.'};
+function nextSteps(mk){const st=[];
+  if(mk.includes('h1')||mk.includes('h2'))st.push('<span class="semi">Срочно:</span> психиатр или психотерапевт, работающий с подростками. Если есть угроза жизни прямо сейчас, звоните в экстренные службы.');
+  const SOC=['s2','s10','s3','s4','s1','s9','s5'];const soc=SOC.filter(v=>mk.includes(v));const multi=soc.length>1;
+  if(multi){
+    st.push('Вы отметили сразу несколько ситуаций, и они могут быть связаны между собой. Начните с самой опасной: там, где есть угроза жизни, здоровью или безопасности.');
+    if(['s2','s3','s4','s10'].some(v=>mk.includes(v)))st.push('Если такая угроза есть, обращайтесь в полицию.');
+    if(['s1','s3'].some(v=>mk.includes(v)))st.push('Угрозы репутации и отношениям с другими людьми, например распространение интимных фото или дипфейков, тоже могут быть очень серьезными: сохраните доказательства и не откладывайте.');
+    st.push('Обратитесь к психологу, который работает с подростками и семьями, и обсудите с ним все, что вы отметили: он поможет понять, что здесь первично.');
+  } else soc.forEach(v=>st.push(STEP_SRC[v]||STEP_SPEC[v]));
+  ['h3','h4','h9'].filter(v=>mk.includes(v)).forEach(v=>st.push(STEP_SPEC[v]));
+  const src=soc.filter(v=>v!=='s5');
+  if(!multi&&src.length&&!['s9','s10'].includes(src[0]))st.push('Психолог для подростка: поддержка, пока вы разбираетесь с ситуацией.');
+  if(!st.length)st.push('Найти специалиста из рекомендаций выше и записаться на первую встречу. Сначала можно сходить самим, без подростка.');
+  const note=src.length?'<p style="margin-top:10px">Сначала важно убрать источник проблемы. То, что взрослый включился и защищает, уже само по себе поддержка для подростка.</p>':'<p style="margin-top:10px">К специалисту можно сначала сходить самим, без подростка: рассказать, что вы заметили, и вместе решить, что делать дальше.</p>';
+  const list=st.length<2?'<p>'+st[0]+'</p>':multi?'<ul class="steps">'+st.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<ol class="steps">'+st.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+  return `<div class="care" style="margin-top:24px"><div class="rt" style="color:var(--red);font-size:13px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px">${st.length>1?'Ближайшие шаги':'Ближайший шаг'}</div>${list}${note}</div>`;}
+
 const marked=()=>[...(ans.risk_h||[]),...(ans.risk_s||[])].filter(v=>RISKS[v]);
+let LINK_K=[];
+function printUrl(r){const k=ans._link?LINK_K:marked();return PAGE+'?r='+botCode(r)+'&print=1'+(k.length?'&k='+k.join('.'):'');}
 const hasSev=sev=>marked().some(v=>RISKS[v].sev===sev);
 
 /* ===== Отношения внутри темы ===== */
@@ -299,7 +374,7 @@ const RT={q:'И как обычно проходят эти разговоры?'
  {v:'conflict',t:'Часто заканчиваются ссорой'},
  {v:'leaves',t:'{Он|Она} уходит от разговора: закрывает дверь, утыкается в телефон'},
  {v:'na',t:'Разговоров почти не бывает'}]};
-const ANX_NONE={v:'none',t:'Ничего из этого меня не беспокоит'};
+const ANX_NONE={v:'none',excl:true,t:'Ничего из этого меня не беспокоит'};
 
 /* ===== Темы ===== */
 const BLOCKS=[
@@ -345,49 +420,43 @@ const BLOCKS=[
     {v:'time',t:'Времени: сроки поджимают'},
     {v:'partner',t:'Согласия со вторым родителем'},
     {v:'strength',t:'Сил разбираться со всем этим'},
+    {v:'practice',t:'Знаю теорию, но не всегда понимаю, как применить ее на практике или выдержать в моменте'},
+    {v:'enough',t:'Всего хватает: в целом все понятно и получается'},
     OTHER]},
   {k:'rf',type:'single',...RF},
   {k:'rt',type:'single',...RT}
  ]},
-{id:'motivation',name:'Мотивация и интересы',acc:'«Мотивация и интересы»',about:'интересах и учебе',
- intro:'Про то, что {его|ее} интересует и зажигает, как {он|она} относится к учебе и как вы на это откликаетесь.',
- calmTxt:'',
+{id:'interests',name:'Интересы и увлечения',acc:'«Интересы и увлечения»',about:'интересах',
+ intro:'Про то, что {его|ее} интересует и зажигает и как вы на это откликаетесь.',
+ calmTxt:'У подростка есть то, что его по-настоящему увлекает. Это большая ценность. И то, что вы это замечаете и признаете, очень круто.',
  qs:[
-  {k:'s',type:'multi',gate:true,q:'Что из этого больше похоже на вашу ситуацию?',hint:'Можно выбрать несколько вариантов: и про интересы, и про учебу.',o:[
-    {head:'Про интересы'},
-    {v:'i_none',g:'i',t:'{Ему|Ей} ничего не интересно'},
-    {v:'i_gadgets',g:'i',t:'Все время в гаджетах: что-то смотрит, листает, играет'},
-    {v:'i_nodev',g:'i',t:'Нет желания развиваться и пробовать новое'},
-    {v:'i_drop',g:'i',t:'Загорается и быстро бросает'},
-    {v:'i_shallow',g:'i',t:'Интересы вроде есть, но все по чуть-чуть, по верхам'},
-    {v:'i_empty',g:'i',t:'Не понимаю {его|ее} интересов, они кажутся мне пустыми'},
-    {v:'agrees',g:'i',t:'Соглашается на все, что я предлагаю, но без огня'},
-    {v:'noNo',g:'i',t:'Соглашается на все и не умеет отказываться, даже когда неинтересно'},
-    {v:'over',g:'i',t:'Берет на себя слишком много и устает'},
-    {v:'i_ok',g:'i',calm:true,t:'Есть то, что {его|ее} по-настоящему увлекает'},
-    {head:'Про учебу'},
-    {v:'s_no',g:'s',t:'Не хочет учиться'},
-    {v:'s_dislike',g:'s',t:'Не нравится учиться'},
-    {v:'s_why',g:'s',t:'Не понимает, зачем вообще учиться'},
-    {v:'s_force',g:'s',t:'Учится через силу или из-под палки'},
-    {v:'s_neutral',g:'s',calm:true,t:'Учеба идет без особых проблем, хотя и без особой любви'},
-    {v:'s_love',g:'s',calm:true,t:'Любит учиться, {ему|ей} это интересно'},
+  {k:'s',type:'multi',max:2,gate:true,q:'Что из этого больше похоже на ситуацию с {его|ее} интересами?',hint:'Можно выбрать до двух вариантов.',o:[
+    {v:'i_none',t:'{Ему|Ей} ничего не интересно'},
+    {v:'i_gadgets',t:'Все время в гаджетах: что-то смотрит, листает, играет'},
+    {v:'i_nodev',t:'Нет желания развиваться и пробовать новое'},
+    {v:'i_drop',t:'Загорается и быстро бросает'},
+    {v:'i_shallow',t:'Интересы вроде есть, но все по чуть-чуть, по верхам'},
+    {v:'i_empty',t:'Не понимаю {его|ее} интересов, они кажутся мне пустыми'},
+    {v:'agrees',t:'Соглашается на все, что я предлагаю, но без огня'},
+    {v:'noNo',t:'Соглашается на все и не умеет отказываться, даже когда неинтересно'},
+    {v:'over',t:'Берет на себя слишком много и устает'},
+    {v:'i_ok',calm:true,t:'Есть то, что {его|ее} по-настоящему увлекает'},
     OTHER]},
-  {k:'p',type:'single',q:'Когда речь заходит о {его|ее} интересах или учебе, я обычно...',o:[
-    {v:'T',t:'Активно вовлекаю: ищу кружки и репетиторов, вдохновляю'},
-    {v:'L',t:'Объясняю, почему важно стараться и развиваться'},
+  {k:'p',type:'multi',max:2,q:'Когда речь заходит о {его|ее} интересах и увлечениях, я обычно...',hint:'Можно выбрать до двух вариантов.',o:[
+    {v:'T',t:'Активно вовлекаю: ищу кружки и занятия, вдохновляю'},
+    {v:'L',t:'Объясняю, почему важно развиваться и пробовать новое'},
     {v:'M',t:'То уговариваю, то ругаюсь, то оставляю в покое'},
     {v:'O',t:'[Махнул|Махнула] рукой: все равно не работает'},
     {v:'W',t:'Наблюдаю и жду: не вмешиваюсь, пока что-то не появится'},
     {v:'D',t:'Интересуюсь и расспрашиваю, чего хочется {ему самому|ей самой}'},
+    {v:'G',t:'Радуюсь вместе с {ним|ней} и поддерживаю: здесь у нас все хорошо'},
     OTHER]},
-  {k:'a',type:'single',q:'Если честно, больше всего меня беспокоит...',o:[
-    {v:'future',t:'Что из {него|нее} ничего не получится'},
-    {v:'future',t:'Что {он|она} не развивается и теряет время'},
-    {v:'future',t:'Что из-за учебы {он|она} закроет себе дорогу'},
-    {v:'wellbeing',t:'Что с {ним|ней} что-то не так: апатия, грусть, пустота'},
-    {v:'wellbeing',t:'Что {он|она} выгорит, потому что берет на себя слишком много'},
-    {v:'wellbeing',t:'Что {он|она} не умеет прислушиваться к себе'},
+  {k:'a',type:'multi',max:2,q:'Если честно, больше всего меня беспокоит...',hint:'Можно выбрать до двух вариантов.',o:[
+    {v:'f1',c:'future',t:'Что из {него|нее} ничего не получится'},
+    {v:'f2',c:'future',t:'Что {он|она} не развивается и теряет время'},
+    {v:'w1',c:'wellbeing',t:'Что с {ним|ней} что-то не так: апатия, грусть, пустота'},
+    {v:'w2',c:'wellbeing',t:'Что {он|она} выгорит, потому что берет на себя слишком много'},
+    {v:'w3',c:'wellbeing',t:'Что {он|она} не умеет прислушиваться к себе'},
     {v:'rel',t:'Что мы становимся чужими'},
     {v:'guilt',t:'Что я плохо {его|ее} вдохновляю'},
     {v:'eval',t:'Что у других дети горят, а {мой|моя}...'},
@@ -398,6 +467,55 @@ const BLOCKS=[
     {v:'info',t:'Знания, что вообще нормально в этом возрасте'},
     {v:'strength',t:'Сил'},
     {v:'partner',t:'Согласия со вторым родителем'},
+    {v:'practice',t:'Знаю теорию, но не всегда понимаю, как применить ее на практике или выдержать в моменте'},
+    {v:'enough',t:'Всего хватает: в целом все понятно и получается'},
+    OTHER]},
+  {k:'rf',type:'single',...RF},
+  {k:'rt',type:'single',...RT}
+ ]},
+{id:'study',name:'Учеба и мотивация',acc:'«Учеба и мотивация»',about:'учебе',
+ intro:'Про то, как {он|она} относится к учебе и как вы на это откликаетесь.',
+ calmTxt:'',
+ qs:[
+  {k:'s',type:'multi',max:2,gate:true,q:'Что из этого больше похоже на ситуацию с учебой?',hint:'Можно выбрать до двух вариантов.',o:[
+    {v:'s_no',t:'Не хочет учиться'},
+    {v:'s_dislike',t:'Не нравится учиться'},
+    {v:'s_why',t:'Не понимает, зачем вообще учиться'},
+    {v:'s_force',t:'Учится через силу или из-под палки'},
+    {v:'able',t:'{Способный|Способная}, но почти ничего не делает'},
+    {v:'easy',t:'Все дается легко, оценки хорошие, но желания учиться нет'},
+    {v:'drop',t:'Раньше {учился|училась} хорошо, а сейчас оценки резко упали'},
+    {v:'lost',t:'Раньше нравилось учиться, а теперь не понимает зачем'},
+    {v:'over_s',t:'Берет на себя слишком много и устает'},
+    {v:'s_neutral',calm:true,t:'Учеба идет без особых проблем, хотя и без особой любви'},
+    {v:'s_love',calm:true,t:'Любит учиться, {ему|ей} это интересно'},
+    OTHER]},
+  {k:'p',type:'multi',max:2,q:'Когда речь заходит об учебе, я обычно...',hint:'Можно выбрать до двух вариантов.',o:[
+    {v:'T',t:'Держу под контролем: слежу за оценками и домашкой, ищу репетиторов'},
+    {v:'L',t:'Объясняю, почему важно учиться и стараться'},
+    {v:'M',t:'То уговариваю, то ругаюсь, то оставляю в покое'},
+    {v:'O',t:'[Махнул|Махнула] рукой: все равно не работает'},
+    {v:'W',t:'Наблюдаю и жду: не вмешиваюсь, пока {он|она} не попросит помощи'},
+    {v:'D',t:'Интересуюсь, как {ему|ей} учится: что нравится, что трудно'},
+    {v:'G',t:'[Спокоен|Спокойна]: с учебой у нас все в порядке'},
+    OTHER]},
+  {k:'a',type:'multi',max:2,q:'Если честно, больше всего меня беспокоит...',hint:'Можно выбрать до двух вариантов.',o:[
+    {v:'f3',c:'future',t:'Что из-за учебы {он|она} закроет себе дорогу'},
+    {v:'f1',c:'future',t:'Что из {него|нее} ничего не получится'},
+    {v:'w1',c:'wellbeing',t:'Что за нежеланием учиться стоит что-то другое: усталость, тревога, трудности с концентрацией'},
+    {v:'w2',c:'wellbeing',t:'Что {он|она} выгорит от нагрузки'},
+    {v:'rel',t:'Что учеба портит наши отношения'},
+    {v:'guilt',t:'Что я что-то [упустил|упустила]'},
+    {v:'eval',t:'Что у других дети учатся, а {мой|моя}...'},
+    ANX_NONE,OTHER]},
+  {k:'d',type:'single',q:'Чего вам сейчас больше всего не хватает?',o:[
+    {v:'understand',t:'Понимания, что происходит с {ним|ней}'},
+    {v:'balance',t:'Понимания, как найти баланс между контролем и свободой'},
+    {v:'info',t:'Знания, что вообще нормально в этом возрасте'},
+    {v:'strength',t:'Сил'},
+    {v:'partner',t:'Согласия со вторым родителем'},
+    {v:'practice',t:'Знаю теорию, но не всегда понимаю, как применить ее на практике или выдержать в моменте'},
+    {v:'enough',t:'Всего хватает: в целом все понятно и получается'},
     OTHER]},
   {k:'rf',type:'single',...RF},
   {k:'rt',type:'single',...RT}
@@ -420,7 +538,8 @@ const BLOCKS=[
     {v:'selfsay',t:'Говорит «я {сам|сама}!», а потом не делает'},
     {v:'later',t:'Говорит «сейчас сделаю» и не делает'},
     {v:'ups',t:'По-разному: то делает, то забывает, как у всех'},
-    {v:'closed',t:'Не посвящает меня в свои дела: о проблемах я узнаю, только когда уже что-то случилось'},
+    {v:'copes',t:'В целом справляется со своими обязанностями'},
+    {v:'closed',t:'Не просит помощи вовремя: о проблемах я узнаю, когда уже поздно что-то исправить'},
     OTHER]},
   {k:'p',type:'multi',max:2,q:'Когда что-то опять не сделано, я обычно...',hint:'Можно выбрать до двух вариантов.',o:[
     {v:'T',t:'Напоминаю, проверяю, контролирую'},
@@ -429,6 +548,8 @@ const BLOCKS=[
     {v:'O',t:'Позволяю {ему|ей} столкнуться с последствиями'},
     {v:'Q',t:'Спрашиваю, как дела, сделано или нет, но не контролирую'},
     {v:'D',t:'У нас есть {его|ее} зона ответственности и моя, и мы о них договорились'},
+    {v:'Z',t:'Ничего не делаю, оставляю как есть'},
+    {v:'F',t:'Делаю все за {него|нее} [сам|сама]'},
     OTHER]},
   {k:'a',type:'single',q:'Если честно, больше всего меня беспокоит...',o:[
     {v:'future',t:'Что {он|она} не справится во взрослой жизни'},
@@ -444,6 +565,8 @@ const BLOCKS=[
     {v:'partner',t:'Согласия со вторым родителем'},
     {v:'strength',t:'Сил выдерживать {его|ее} ошибки'},
     {v:'info',t:'Знания, что вообще нормально в этом возрасте'},
+    {v:'practice',t:'Знаю теорию, но не всегда понимаю, как применить ее на практике или выдержать в моменте'},
+    {v:'enough',t:'Всего хватает: в целом все понятно и получается'},
     OTHER]},
   {k:'rf',type:'single',...RF},
   {k:'rt',type:'single',...RT}
@@ -462,7 +585,8 @@ steps.push({type:'multi',key:'risk_s',sec:'Важная проверка',q:'Ш�
 steps.push({type:'redcare'});
 BLOCKS.forEach((b,n)=>{
   steps.push({type:'part',tag:'Часть '+(n+3),title:b.name,text:b.intro,block:b.id});
-  b.qs.forEach(q=>steps.push({...q,key:b.id+'_'+q.k,sec:b.name,block:b.id}));
+  b.qs.forEach(q=>{if(q.split)q.split.forEach(sp=>steps.push({...q,...sp,key:b.id+'_'+q.k,sec:b.name,block:b.id}));
+    else steps.push({...q,key:b.id+'_'+q.k,sec:b.name,block:b.id});});
 });
 steps.push({type:'result'});
 const RESULT_I=steps.length-1;
@@ -472,7 +596,7 @@ let i=0,ans={},hist=[];
 const view=document.getElementById('view');
 
 /* ===== Сохранение прогресса в этом браузере ===== */
-const LS='checkup_parent_v3';
+const LS='checkup_parent_v5';
 /* НАСТРОЙКИ */
 const BOT='Rasteryanye_Lyudi_bot';
 const STATS_URL='https://script.google.com/macros/s/AKfycbzykZqtoNlMEvsKK7lHfBCQUhDPCaIS9tGGUwXBDoNFoOOexbvb1eq4_gaOfNthYluL/exec';
@@ -485,7 +609,7 @@ const PAGE=location.origin+location.pathname;
 function tgOpen(url){try{if(TG&&TG.openTelegramLink){TG.openTelegramLink(url);return;}}catch(e){}const w=window.open(url,'_blank');if(!w)location.href=url;}
 function botLink(p){tgOpen('https://t.me/'+BOT+'?start='+p);}
 function taHint(){const d=document.createElement('div');d.className='tahint';d.textContent='Пожалуйста, без имен, названий школ и городов';return d;}
-const B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';const ENC_V='1';
+const B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';const ENC_V='3';
 const fullOpts=q=>q.o.filter(o=>o.v!==undefined);
 const filtOpts=q=>q.o.filter(o=>o.v!==undefined&&(!o.only||o.only===S.teen));
 const BK=['b1','b2','b3','b4','b5'];
@@ -521,7 +645,7 @@ function decAns(code){
   return a;}
 function botCode(r){
   const c={alive:'a',tense:'t',broken:'b'}[r.contact];
-  const h=r.hard?(r.hard.id==='motivation'?(r.mot.study&&!r.mot.int?'u':'m'):{future:'f',responsibility:'r'}[r.hard.id]):'n';
+  const h=r.hard?{future:'f',interests:'m',study:'u',responsibility:'r'}[r.hard.id]:'n';
   const z=r.red?'r':r.grey?'g':'0';
   return 'ck_'+c+'_'+h+'_'+S.parent+S.teen+(ans.age||'0')+'_'+z+'_'+encAns();}
 function openBot(r){botLink(botCode(r));}
@@ -530,15 +654,15 @@ function post(o){try{fetch(STATS_URL,{method:'POST',mode:'no-cors',headers:{'Con
 /* понятная строка для таблицы статистики: [название столбца, ответ словами] в постоянном порядке */
 function readable(r){const clean=x=>T(String(x||'')).replace(/<[^>]+>/g,'').trim();
   const lab=(opts,v)=>{const o=opts.find(o=>o.v===v);return o?clean(o.t):(v===undefined||v===null?'':String(v));};
-  const SHORT={s:'Ситуация',sph:'Сферы',p:'Позиция родителя',a:'Главная тревога',d:'Чего не хватает',rf:'Как часто говорят',rt:'Как проходят разговоры'};
-  const BN={future:'Будущее',motivation:'Мотивация',responsibility:'Самостоятельность'};
+  const SHORT={s:'Ситуация',sph:'Сферы',p:'Позиция родителя',ps:'Позиция родителя (учеба)',a:'Главная тревога',d:'Чего не хватает',rf:'Как часто говорят',rt:'Как проходят разговоры'};
+  const BN={future:'Будущее',interests:'Интересы',study:'Учеба',responsibility:'Самостоятельность'};
   const CN={alive:'живой',tense:'напряженный',broken:'прерывается'};
   const AN={rel:'страх за отношения',wellbeing:'тревога за состояние',guilt:'чувство вины',future:'тревога за будущее',world:'тревога неопределенности',eval:'оглядка на других'};
   const rows=[['Дата',new Date().toISOString().slice(0,10)],
     ['Кто',(S.parent==='m'?'папа':'мама')+' + '+(S.teen==='f'?'дочь':'сын')],
     ['Возраст',(AGES.find(a=>a.v===ans.age)||{t:''}).t],
     ['Контакт',CN[r.contact]||r.contact||''],
-    ['Самая напряженная тема',r.hard?r.hard.name:'явной нет'],
+    ['Самая напряженная тема',(r.red&&BLOCKS.every(b=>ans[b.id+'_skip']))?'не проходили: сразу к подсказкам о специалисте':(r.hard?r.hard.name:'явной нет')],
     ['Главная тревога (в итогах)',AN[r.anx]||'']];
   const BS=['Рассказывает сам','Придет, если серьезное','Ссоры','Ссоры vs полгода назад','Темы кроме учебы','Общие дела'];
   BARO.forEach((b,i)=>rows.push(['Контакт: '+BS[i],lab(b.o,ans[b.key])]));
@@ -573,8 +697,8 @@ function cloudLoad(){if(!TG||!TG.CloudStorage)return;try{TG.CloudStorage.getItem
 const GATE={};BLOCKS.forEach(b=>{const g=b.qs.find(q=>q.gate);GATE[b.id]=b.id+'_'+g.k;});
 const gateOpts=id=>{const g=BLOCKS.find(b=>b.id===id).qs.find(q=>q.gate);return g.o.filter(o=>o.v);};
 const blockCalm=id=>{const a=ans[GATE[id]]||[];if(!a.length)return false;const os=gateOpts(id);return a.every(v=>(os.find(o=>o.v===v)||{}).calm);};
-const motSub=()=>{const a=ans.motivation_s||[];const os=gateOpts('motivation');const has=g=>a.some(v=>{const o=os.find(x=>x.v===v);return o&&o.g===g&&!o.calm;});
-  return {int:has('i')||a.includes('other'),study:has('s'),iok:a.includes('i_ok'),sn:a.includes('s_neutral'),sl:a.includes('s_love')};};
+const motSub=()=>{const a=ans.interests_s||[],b2=ans.study_s||[];const nc=(id,arr)=>arr.some(v=>{const o=gateOpts(id).find(x=>x.v===v);return o&&!o.calm;});
+  return {int:nc('interests',a),study:nc('study',b2),iok:a.includes('i_ok'),sn:b2.includes('s_neutral'),sl:b2.includes('s_love')};};
 function skip(st){
   if(st.type==='redcare')return !hasSev('r');
   if(st.block&&st.type!=='part'){
@@ -600,7 +724,13 @@ function chrome(){
 }
 function optBtn(o,cls){const b=document.createElement('button');b.type='button';b.className='opt '+(cls||'');b.innerHTML='<span class="mark"></span><span>'+T(o.t)+'</span>';return b;}
 
-function render(){
+function nbspify(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const re=/(?<=^|[\s(«„"])([А-Яа-яЁёA-Za-z]{1,2})[ \t\n]+(?=\S)/g;let n;
+  while((n=w.nextNode())){if(n.parentNode&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName))continue;let t=n.nodeValue,u=t.replace(re,'$1\u00A0');if(u!==t)n.nodeValue=u;}}
+function render(){try{render0();
+  const st=steps[i];if(hist.length&&['single','multi','part','redcare'].includes(st.type)&&view.firstChild){const d=document.createElement('div');d.className='center backbottom';
+    d.innerHTML='<button class="back on" type="button">← назад</button>';d.firstChild.onclick=()=>{if(hist.length){i=hist.pop();render();window.scrollTo({top:0});}};view.firstChild.appendChild(d);}
+  }finally{try{nbspify(view);}catch(e){}}}
+function render0(){
   chrome();save();
   let st=steps[i];view.innerHTML='';
   const sc=document.createElement('div');sc.className='screen';view.appendChild(sc);
@@ -668,7 +798,9 @@ function render(){
   }
   else if(st.type==='multi'){
     st={...st,o:st.o.filter(o=>!o.only||o.only===S.teen)};
-    const cur=new Set(ans[st.key]||[]);const max=st.max||99;
+    if(st.grp)st.o=st.o.filter(o=>!o.head&&(o.g===st.grp||(o.other&&st.grp==='i')));
+    const own=new Set(st.o.map(o=>o.v));
+    const cur=new Set((ans[st.key]||[]).filter(v=>own.has(v)));const max=st.max||99;
     sc.innerHTML=`<div class="section-tag">${T(st.sec)}</div><div class="q">${T(st.q)}</div>${st.hint?`<div class="qhint">${T(st.hint)}</div>`:''}<div class="opts"></div>
       <div class="center"><button class="btn" id="go" disabled>Дальше <span class="arrow"></span></button></div>`;
     const w=sc.querySelector('.opts');const go=sc.querySelector('#go');let ta;const btns=[];
@@ -685,23 +817,27 @@ function render(){
       if(o.other){ta=document.createElement('textarea');ta.placeholder='Напишите, как это у вас';ta.value=ans[st.key+'_txt']||'';
         ta.oninput=()=>{ans[st.key+'_txt']=ta.value;save();};w.appendChild(ta);w.appendChild(taHint());}
     });
-    paint();go.onclick=()=>{ans[st.key]=[...cur];next();};
+    paint();go.onclick=()=>{ans[st.key]=[...(ans[st.key]||[]).filter(v=>!own.has(v)),...cur];next();};
   }
   else if(st.type==='redcare'){
-    sc.innerHTML=`<div class="section-tag">Важная проверка</div><h2>Спасибо, что отметили</h2>
+    sc.innerHTML=`<div class="section-tag">Важная проверка</div><h2>Спасибо, что ответили</h2>
       <div class="care">
-        <p>То, что вы это заметили и отметили, уже важный шаг. И решать это в одиночку вам не нужно.</p>
-        <p>С такими признаками лучше не откладывать разговор со специалистом. В конце мы подскажем, к кому именно обратиться и с чего начать.</p>
-        <p><span class="semi">Если вам кажется, что ситуация острая и требует вмешательства прямо сейчас,</span> не ждите конца опросника: обратитесь к специалисту или в экстренные службы вашей страны и города.</p>
+        <p>То, что вы это замечаете, признаете и отметили в этом тесте, уже очень большой и важный шаг. Оставаться с этой ситуацией в одиночку совсем не обязательно.</p>
+        <p>С такими признаками сейчас самое главное: поговорить со специалистом. Это важнее всех остальных тем теста.</p>
+        <p>То, что вы отметили, почти наверняка влияет и на все остальное: как подросток общается, учится, живет обычной жизнью и думает о будущем. Поэтому рекомендации по остальным темам сейчас могут оказаться некорректными. В первую очередь важно разобраться с тем, что происходит на более глубоком уровне, и только потом со всем остальным.</p>
+        <p><span class="semi">Если есть угроза безопасности или жизни прямо сейчас,</span> не ждите: обращайтесь в экстренные службы вашей страны и города.</p>
       </div>
-      <div class="center"><button class="btn" id="go">Продолжить <span class="arrow"></span></button></div>`;
-    sc.querySelector('#go').onclick=next;
+      <div class="center" style="display:flex;flex-direction:column;align-items:center;gap:14px">
+        <button class="btn redbtn" id="early">Перейти к рекомендациям <span class="arrow"></span></button>
+        <a href="#" id="go" class="linkbtn">Все равно пройти тест до конца</a></div>`;
+    sc.querySelector('#go').onclick=e=>{e.preventDefault();next();};
+    sc.querySelector('#early').onclick=()=>{BLOCKS.forEach(b=>ans[b.id+'_skip']=true);save();go(RESULT_I);};
   }
   else if(st.type==='result')renderResult(sc);
 }
 
 /* ===== Расчет ===== */
-const POS_W={T:2,Ts:1,S:2,L:2,M:3,O:2,W:1,Q:0,N:0,other:0,D:0};
+const POS_W={T:2,Ts:1,S:2,L:2,M:3,O:2,W:1,Q:0,N:0,other:0,D:0,G:0,Z:2,F:3};
 const RF_W={only:1,often:0,rare:0,avoid:2,busy:1,notyet:0,closed:2};
 const RT_W={calm:0,neutral:0,silent:1,tense:2,conflict:3,leaves:2,na:1};
 const POS_TXT={T:'Похоже, вы держите ситуацию под своим контролем: ищете варианты, напоминаете, двигаете процесс.',
@@ -710,8 +846,13 @@ const POS_TXT={T:'Похоже, вы держите ситуацию под св
   L:'В разговорах на эту тему вы чаще советуете и объясняете, чем спрашиваете.',
   M:'Вы то берете все под контроль, то отпускаете.',
   O:'Вы наблюдаете со стороны и не вмешиваетесь.',
-  W:'Вы ждете, пока подросток сам придет с этой темой.'};
+  W:'Вы ждете, пока подросток сам придет с этой темой.',
+  Z:'Вы оставляете все как есть и не вмешиваетесь.',
+  F:'Вы часто доделываете за подростка сами.'};
 const POS_FB={
+  G:'Здесь у вас спокойно, и это ценно: на таком фоне подростку легче пробовать новое и не бояться ошибок.',
+  Z:'Вы оставляете все как есть. Стоит понять, что за этим стоит: решение дать подростку самому столкнуться с последствиями или усталость и ощущение, что ничего не работает? Если второе, вам самим может быть нужна поддержка.',
+  F:'Вы доделываете за подростка, и это понятно: так быстрее, спокойнее и надежнее. Но так у него не появляется опыта справляться самому. Попробуйте выбрать одно небольшое дело и договориться, что теперь оно полностью на нем, даже если сначала получится неидеально.',
   D:'В этой теме вы интересуетесь, а не контролируете: спрашиваете, слушаете, договариваетесь. Это сильная позиция: рядом с таким взрослым подростку есть место для собственных решений.',
   T:'Здесь вы многое удерживаете на себе, и у этого могут быть вполне разумные причины. Важно замечать, что уже можно передать подростку: так у него появится место для собственных шагов и своего опыта.',
   Ts:'Вы изучаете тему и держите варианты наготове, и это разумно. Важно не задавить подростка этими вариантами, когда он наконец обратится к вам за поддержкой: начните с вопроса, что думает он сам.',
@@ -728,7 +869,7 @@ const RT_FB={calm:'Говорить об этом у вас получается
   conflict:'Эти разговоры часто заканчиваются ссорой, и это стоит беречь в первую очередь.',leaves:'{Он|Она} уходит от этих разговоров.',na:'Разговоров на эту тему почти нет.'};
 const DEF_TXT={info:'информации о вариантах',orient:'понимания, как ориентироваться в неопределенности',understand:'понимания того, что происходит с {ним|ней} и чего {он хочет|она хочет}',
   closure:'ясности',time:'времени',partner:'согласия со вторым родителем',strength:'сил',balance:'баланса между контролем и свободой',
-  skill:'понимания, как передавать ответственность',past:'понимания, где что-то было упущено',rules:'единых правил в семье'};
+  skill:'понимания, как передавать ответственность',practice:'умения применять знания на практике',enough:'',past:'понимания, где что-то было упущено',rules:'единых правил в семье'};
 const REL={only:['И','эта тема стала почти единственной в ваших разговорах'],avoid:['А','сами разговоры на эту тему вы, похоже, обходите стороной'],
   busy:['А','на разговоры на эту тему сейчас не хватает времени или сил'],closed:['А','подросток не хочет говорить на эту тему'],
   conflict:['И','разговоры на эту тему часто заканчиваются ссорой'],tense:['И','разговоры на эту тему даются вам обоим непросто'],
@@ -742,15 +883,16 @@ function compute(){
   const blocks=BLOCKS.map(b=>{
     const g=k=>ans[b.id+'_'+k];
     const skipped=!!ans[b.id+'_skip'];const calm=!skipped&&blockCalm(b.id);
-    const s=g('s')||[];const ups=s.length===1&&s[0]==='ups';
-    const P=[].concat(g('p')||[]);
+    const s=g('s')||[];const ups=s.length>0&&s.every(v=>v==='ups'||v==='copes');
+    const P=[...new Set([].concat(g('p')||[]))];
+    const qa=b.qs.find(q=>q.k==='a');const aCats=[...new Set([].concat(g('a')||[]).map(v=>{const o=qa.o.find(o=>o.v===v);return o&&o.c?o.c:v;}))];
     const pMain=P.slice().sort((x,y)=>(POS_W[y]||0)-(POS_W[x]||0))[0];
     const t=(skipped||calm)?0:(POS_W[pMain]||0)+(RF_W[g('rf')]||0)+(RT_W[g('rt')]||0)-(ups?1:0);
     const act=!skipped&&!calm;
-    return {...b,skipped,calm,act,P,p:pMain,rf:g('rf'),rt:g('rt'),a:act?g('a'):null,d:act?g('d'):null,t,
+    return {...b,skipped,calm,act,P,p:pMain,pI:g('p'),pS:g('ps'),rf:g('rf'),rt:g('rt'),aL:act?aCats:[],a:act?(aCats[0]||null):null,d:act?g('d'):null,t,
       aTxt:ans[b.id+'_a_txt'],dTxt:ans[b.id+'_d_txt']};
   });
-  const cnt={},where={};blocks.forEach(b=>{if(b.a&&b.a!=='other'&&b.a!=='none'){cnt[b.a]=(cnt[b.a]||0)+1;(where[b.a]=where[b.a]||[]).push(b.acc);}});
+  const cnt={},where={};blocks.forEach(b=>b.aL.forEach(a=>{if(a!=='other'&&a!=='none'){cnt[a]=(cnt[a]||0)+1;(where[a]=where[a]||[]).push(b.acc);}}));
   let anx=null,best=0;['rel','wellbeing','guilt','future','world','eval'].forEach(k=>{if((cnt[k]||0)>best){best=cnt[k];anx=k;}});
   if(best<2&&Object.keys(cnt).length>=2)anx=null;
   const dc={};blocks.forEach(b=>{if(b.d)dc[b.d]=(dc[b.d]||0)+1;});
@@ -782,7 +924,7 @@ const ANX={
 const STEP={
  contact:'Всю неделю замечайте, сколько ваших разговоров с подростком были не про учебу и не про дела. Ничего не меняйте и не исправляйте, просто отмечайте.',
  future:'Всю неделю замечайте моменты, когда вам хочется заговорить о будущем подростка или предстоящем выборе: что вас к этому подталкивает, что вы чувствуете и какие слова выбираете.',
- motivation:'Всю неделю замечайте, что подростка все-таки увлекает, даже если это кажется вам несерьезным: игры, видео, разговоры с друзьями. И как вы показываете свой интерес к этому. А заодно заметьте, что интересно вам самим и как вы проводите вечера: подростки многое считывают с нас. И не добавляйте своей оценки его интересам: просто спрашивайте, что ему в этом нравится, с искренним любопытством.',
+ interests:'Всю неделю замечайте, что подростка все-таки увлекает, даже если это кажется вам несерьезным: игры, видео, разговоры с друзьями. И как вы показываете свой интерес к этому. А заодно заметьте, что интересно вам самим и как вы проводите вечера: подростки многое считывают с нас. И не добавляйте своей оценки его интересам: просто спрашивайте, что ему в этом нравится, с искренним любопытством.',
  study:'Всю неделю замечайте, как часто вы спрашиваете про учебу, оценки и дела в школе, и сколько разговоров было не про учебу. Когда кроме школы ничего не обсуждается, подросток начинает заранее ждать допроса, и делиться ему хочется все меньше. Заметьте и другое: как часто вы говорите о том, что не получилось, и как часто о том, где подросток молодец. Когда родитель замечает успехи, подростку радостнее рассказывать про учебу. А когда видит только неудачи, подросток закрывается.',
  responsibility:'Всю неделю замечайте, сколько раз в день вы напоминаете о делах, проверяете, сделаны ли они, и какими словами. И что было бы, если бы в этот раз вы сдержались.',
  calm:'Всю неделю замечайте моменты, когда вам вместе хорошо. Что в эти моменты происходит? Кто что делает?'};
@@ -790,11 +932,11 @@ const STEP={
 function offer(r){
   const h=r.hard;const FREE='Записаться на бесплатную консультацию';
   if(r.red)return{t:'Сейчас главное: поддержка специалиста',
-    p:'Наши материалы подождут. Вам и подростку сейчас нужен человек, который разбирается именно в этом. Подсказки, к кому обратиться, в начале результата. Сначала поищите специалиста в вашей стране и городе. Если не получается, нажмите «Помочь найти специалиста», и мы постараемся вам помочь.',
-    btn:[{t:'Помочь найти специалиста',help:1}]};
+    p:'Наши материалы подождут. Вам и подростку сейчас нужен человек, который разбирается именно в этом. Подсказки, к кому обратиться, в начале результата: начните с них и поищите специалиста в вашей стране и городе.',
+    btn:[]};
   if(r.grey)return{t:'Специалист для подростка и поддержка для вас',
     p:'Часть признаков, которые вы отметили, стоит показать специалисту. А мы поможем вам разобраться, как поддерживать подростка и не выгореть самим. Приходите на бесплатную консультацию.',
-    btn:[{t:FREE},{t:'Помочь найти специалиста',g:1,help:1}]};
+    btn:[{t:FREE}]};
   if(r.contact!=='alive')return{t:'Сначала отношения',
     p:'Доверительный контакт между вами основа всего остального. '+(h?`Пока между вами напряжение, любые разговоры о ${h.about} воспринимаются как давление. Поэтому прежде чем идти в эту тему, стоит заняться отношениями. `:'')+'Приходите на бесплатную консультацию: разберем вашу ситуацию и подскажем, что может помочь: нужен ли психолог, тьютор и кому именно в семье.',
     btn:[{t:FREE},{t:'Получить мини-практику',g:1,p:'tpl_kontakt'}]};
@@ -808,9 +950,9 @@ function offer(r){
     p:'Похоже, больше всего напряжения сейчас вокруг выбора будущего, и это понятно: решений много, а ориентиров мало. Мы собрали то, что сами хотели бы знать на вашем месте:<ul><li>какие сегодня есть пути, образовательные и жизненные стратегии;</li><li>как говорить о выборе без давления;</li><li>как быть опорой и при этом не решать за подростка;</li><li>что делать, если подросток пока ничего не хочет.</li></ul>'+(r.dc.time?'Если сроки поджимают, начните с ближайшего вебинара.':''),btn:[{t:'Вебинар скоро: сообщить мне, когда откроем запись',p:'wait_webinar'}]};
   if(h&&h.id==='responsibility')return{t:'«Карта ответственности»',
     p:'Практический инструмент: разложить, где зона ответственности подростка, где ваша, и как передавать ответственность постепенно, без резкого «теперь сам».',btn:[{t:'«Карта ответственности» скоро: сообщить мне, когда будет готова',p:'wait_map'}]};
-  if(h&&h.id==='motivation'&&r.mot.study&&!r.mot.int)return{t:'«Не хочет учиться»',
+  if(h&&h.id==='study')return{t:'Учеба и мотивация',
     p:'За нежеланием учиться почти всегда стоит что-то конкретное: усталость, непонимание, зачем это нужно, трудности с предметами или отношения в классе. Это одно из полей работы тьютора, и это работа со всей семейной системой: как правило, она включает не только встречи с подростком, но и работу с родителем, а лучше с обоими. На бесплатной консультации разберемся, что именно у вас.',btn:[{t:FREE}]};
-  if(h&&h.id==='motivation')return{t:'Шаблон для наблюдения',
+  if(h&&h.id==='interests')return{t:'Шаблон для наблюдения',
     p:'Простая табличка на неделю: записывайте, что подростка увлекает и как вы на это откликаетесь. Через неделю станет виднее, где его настоящий интерес. А если захочется разобраться глубже, приходите на бесплатную консультацию.',btn:[{t:'Получить шаблон',p:'tpl_interesy'},{t:FREE,g:1}]};
   return{t:'У вас уже многое получается! 🤍',p:'Вы большие молодцы, и мы очень за вас радуемся. Если захочется поддержки, неделю будем присылать вам в боте напоминания, интересные практики и материалы по вашей теме. А еще подписывайтесь на нас: там подкасты, упражнения, посты и много полезного.',btn:[{t:'Сопровождение в Telegram',bot:1}]};
 }
@@ -829,6 +971,8 @@ const TONE_FB={
   na:()=>'Разговоров на эту тему почти нет, и причины бывают разными: не хватает времени, тема не кажется срочной, вы бережете отношения или подросток закрывается. Заметьте, какая из них про вас. Начать можно с малого: совместное дело, фильм, прогулка, где разговор может случиться сам.'};
 const RF_FB={"only": "Эта тема стала почти единственной в ваших разговорах. Попробуйте расширить круг: договоритесь, когда вы обсуждаете эту тему, а в остальное время говорите о другом.", "avoid": "Вы обходите эту тему. Подумайте, почему: что дает молчание и от чего оно вас бережет? Иногда мы откладываем важный разговор, потому что опасаемся того, что будет после. А если вы молчите, чтобы сберечь отношения, важно, чтобы подросток не принял это за равнодушие или за знак, что тема опасная.", "busy": "На разговоры на эту тему сейчас не хватает времени или сил. Обнимаем вас: так бывает, и это понятно. Спросите себя: если эта тема действительно важна для вас сейчас, нужно ли находить время и начинать эти разговоры самим? И что могло бы придать вам сил, как вы можете о себе позаботиться? Попробуйте совсем маленькие шаги: даже 10 минут спокойного разговора в неделю могут многое дать.", "closed": "Подросток не хочет говорить на эту тему. Часто это значит, что тема для него тревожная. Можно не настаивать, а сказать, что вы рядом, когда он будет готов. И вспомните, как раньше проходили ваши разговоры: не было ли там слишком много советов, критики или споров."};
 const DEF_FB={
+  practice:'Вам не хватает моста между знанием и практикой. Это очень частая история: родители много читают и слушают, но в живой ситуации, когда подросток хлопает дверью или в сотый раз не сделал уроки, знания куда-то испаряются. Это нормально: выдерживать сложнее, чем знать. Помогает разбирать конкретные ситуации уже после них: что произошло, что вы почувствовали, что хотели сделать и что сделали. Постепенно зазор между «знаю» и «делаю» сокращается. Если хочется разобрать свои ситуации вместе, приходите на бесплатную консультацию.',
+  enough:'Вам всего хватает, и это здорово: значит, в этой теме у вас есть опора. Продолжайте замечать, что работает.',
   info:'Вам не хватает информации. Самое сложное здесь понять, каким источникам доверять. В каждой теме есть свои эксперты: почитайте и послушайте нескольких и заметьте, чья позиция откликается вам по ценностям. Тогда у вас появится, на кого опереться. Если речь про выбор учебы, хорошо работают официальные сайты учебных заведений, дни открытых дверей и разговоры с людьми, которые уже учатся или работают в этой сфере. Начните с одного-двух источников, а не со всех сразу.',
   orient:'Вам не хватает понимания, как ориентироваться в неопределенности. Помогает честно принять: выбора «навсегда» больше нет. Мнение, рынок и обстоятельства почти наверняка изменятся. Поэтому сейчас подросток выбирает не дело всей жизни, а ближайший большой шаг на несколько лет. И если потом он передумает и перестроится, это нормально. Главный навык сегодня: умение адаптироваться. А нам остается быть рядом.',
   understand:'Вам не хватает понимания, что происходит с вашим подростком и чего он хочет. Это очень понятное переживание. Понимание чаще приходит не из прямых вопросов, а из интереса к его миру: что его оживляет, как он проводит время с друзьями, что смотрит, слушает, во что играет. А чтобы это не превратилось в допрос, приносите в разговор себя: свой день, свои интересы, что-то новое. А еще подписывайтесь на нас: мы делимся фильмами для совместного просмотра, книгами о подростках для родителей и другими полезностями, которые помогают понять, что происходит с подростком.',
@@ -842,14 +986,14 @@ const DEF_FB={
   rules:'Вам не хватает единых правил в семье. Правила, в отличие от договоренностей, соблюдают все, и все одинаково понимают, что будет, если их нарушить. Начните с двух-трех. Если непонятно, с каких именно, приходите на бесплатную консультацию: подумаем об этом вместе.',
   norm:'Вам не хватает знания, что вообще нормально в этом возрасте. Это очень понятный вопрос: подростки меняются быстро, и трудно понять, где обычный этап взросления, а где повод волноваться. Многое из того, что пугает родителей, для этого возраста ожидаемо: закрытая дверь, резкая смена интересов, споры, «ничего не хочу». Так подросток отделяется от родителей и ищет себя. Опорой могут стать хорошие книги о подростковом возрасте и разговоры с другими родителями подростков: быстро становится видно, что вы не одни. А если что-то в поведении подростка резко изменилось и держится дольше пары недель, это повод посоветоваться со специалистом. Если сомневаетесь, приходите на бесплатную консультацию: вместе посмотрим на вашу ситуацию.',
   other:'Вы описали своими словами, чего вам не хватает. Попробуйте спросить себя: кто или что могло бы мне это дать? Если сомневаетесь, приходите на бесплатную консультацию: подскажем, с чего начать.'};
-const FILM={future:'где герои ищут свой путь',motivation:'про людей, увлеченных своим делом',responsibility:'где герои взрослеют и учатся отвечать за себя'};
+const FILM={future:'где герои ищут свой путь',interests:'про людей, увлеченных своим делом',study:'про школу, учителей и тех, кто нашел в учебе свой смысл',responsibility:'где герои взрослеют и учатся отвечать за себя'};
 
 const MOT_OK={i:'У подростка есть то, что его по-настоящему увлекает. Это большая ценность. И то, что вы это замечаете и признаете, очень круто.',
   sn:'В учебе у подростка нет ярко выраженных проблем. Для этого возраста это уже немало.',
   sl:'Подросток любит учиться. Это большая удача и ваша заслуга: такой интерес стоит беречь и не превращать в обязанность.'};
-const MOT_OPT={"i_none": "Вам кажется, что подростку ничего не интересно. По нашему опыту, интерес чаще всего есть, но он скрыт или неочевиден для родителей, а иногда и для самого подростка: в том, что он смотрит, о чем спорит с друзьями, во что залипает. А бывает, что «ничего не хочется» говорит об усталости и упадке сил. Понаблюдайте: это правда отсутствие интереса или отсутствие энергии? Если подросток давно ни от чего не загорается, плохо спит или выглядит подавленным, стоит обратиться к психологу.", "i_gadgets": "Подросток много времени проводит в гаджетах. Современные подростки вообще много в них живут: в этом возрасте телефон часто и есть главное место жизни. Там друзья, юмор, музыка… Целый большой мир. Вместо того чтобы агрессивно бороться с экраном, попробуйте сначала в него заглянуть: попросите показать, что подросток смотрит, во что играет, и спросите, что ему в этом нравится. За «просто листает» могут прятаться вполне конкретные интересы.", "i_nodev": "Похоже, подросток не стремится развиваться и пробовать новое. За этим может стоять разное. Бывает, что новое пугает: страшно оказаться неумелым, особенно на глазах у сверстников. А бывает ступор перед слишком большим выбором: мы живем в мире изобилия, и проще не выбирать ничего, чем перебирать бесконечные варианты. Для подростков последних лет это очень знакомая история. Помогает, когда пробовать можно без оценки и без правила «раз начал, доводи до конца», когда вариантов немного и когда вы сами пробуете что-то новое и не стесняетесь быть новичком.", "i_drop": "Подросток загорается и быстро бросает. Для этого возраста это нормально: так он узнает, что ему подходит, а что нет, и каждое «попробовал и бросил» дает ему знание о себе. Можно спросить не «почему опять бросил?», а «что ты про себя понял, пока этим занимался?».", "i_shallow": "Интересы у подростка есть, но все по чуть-чуть, по верхам. Широкий круг интересов в этом возрасте скорее ресурс, чем проблема: глубина обычно приходит позже, когда что-то по-настоящему зацепит. Обратите внимание, к чему подросток возвращается снова и снова: возможно, там и прячется будущее увлечение.", "i_empty": "Интересы подростка кажутся вам пустыми. Это очень частое чувство: мир подростков устроен иначе, чем наш, и его ценность не всегда видна со стороны. Попробуйте на время отложить оценку и разобраться: что именно его в этом цепляет? Что он там умеет и чему учится? Попросите подростка посоветовать вам фильм, дать послушать любимые песни, научить вас своей игре или рассказать, что в ней интересного. Иногда за «бессмысленным» видео или игрой стоят вполне серьезные интересы.", "agrees": "Подросток соглашается на все, что вы предлагаете, но без огня. Возможно, ему проще согласиться, чем искать свое или спорить. А возможно, это ступор перед выбором. Здесь уместен вопрос: умеет ли подросток выбирать? Как много решений он принимает в своей жизни сам и какого они уровня? Попробуйте реже предлагать готовые варианты, чаще спрашивать: «А чего хочется тебе?» и выдерживать паузу, если ответ придет не сразу.", "noNo": "Подросток соглашается на все и не умеет отказываться, даже когда ему неинтересно. Важно понять, с кем это происходит: соглашается ли он со всем только дома, только с друзьями или вообще с кем угодно. За этим может стоять разное: ступор перед выбором, ощущение, что отказываться небезопасно, или что-то еще. Если подросток не умеет говорить «нет» почти никому, это хороший повод обратиться к психологу, и подростку, и вам. А дома можно начать с малого: показывать, что с вами можно не согласиться и за это ничего не будет, и давать выбор там, где «нет» вас вполне устроит.", "over": "Подросток берет на себя слишком много и устает. Важно, чтобы он умел не только начинать, но и останавливаться и расставлять приоритеты. Помогите ему посмотреть на неделю целиком: что из этого правда важно ему самому, а что делается «потому что надо». И попробуйте вместе понять, почему он берет так много: ради чего и ради кого. И замечайте, остается ли у него время просто ничего не делать.", "s_no": "Подросток не хочет учиться. За «не хочу» может стоять очень разное: усталость, трудности с конкретными предметами, накопившиеся пробелы, долгая история неуспеха, конфликт в классе или с учителем. А может быть потеря смысла: зачем стараться, если есть нейросеть в телефоне? Попробуйте выяснить, что именно мешает, не с позиции «надо», а с интересом: «Что в учебе сейчас самое тяжелое?»", "s_dislike": "Подростку не нравится учиться. Можно спросить: а что именно не нравится? Предметы, учителя, формат, атмосфера в классе? Часто оказывается, что не нравится не учеба вообще, а что-то конкретное, и с этим уже можно работать.", "s_why": "Подросток не понимает, зачем вообще учиться. Это резонный вопрос: зачем химия будущему писателю, физика будущей актрисе, а литература будущему инженеру? Объяснить это непросто даже многим учителям. Поэтому важно не отмахиваться ответом «потому что надо», а признать, что вопрос имеет смысл. Расскажите, зачем учеба была нужна вам и что пригодилось на самом деле. А если у вас самих нет готового ответа, исследуйте вместе: что дают те или иные знания, какие навыки и способы думать они развивают, как связаны с тем, что важно самому подростку.", "s_force": "Подросток учится через силу или из-под палки. Это тяжело для вас обоих. Если учеба держится только на вашем контроле, подросток привыкает учиться для вас, а не для себя. Попробуйте передать ему ответственность за одну небольшую часть учебы и посмотреть, что получится."};
+const MOT_OPT={"able": "Подросток способный, но почти ничего не делает. Так бывает часто: когда долго все давалось легко, не успевает сложиться привычка прикладывать усилия, и первая же трудность пугает. Иногда за «не делает» стоит страх: пока не стараешься, неудача не говорит о том, что ты чего-то не можешь. Помогает, когда хвалят не за способности, а за усилия и процесс, и когда можно пробовать и ошибаться без драмы.", "easy": "Учеба дается легко, оценки хорошие, но желания учиться нет. Похоже, школа сейчас не дает подростку вызова: без интереса и сложности учеба превращается в рутину. Попробуйте поискать, где ему было бы по-настоящему интересно: олимпиады, проекты, кружки, тема, в которую можно копнуть глубже. Иногда мотивация просыпается не в школе, а рядом с ней.", "drop": "Раньше подросток учился хорошо, а сейчас оценки резко упали. Резкая перемена сама по себе важный сигнал: важно понять, что изменилось. Это может быть новый класс или учитель, отношения со сверстниками, влюбленность, усталость, а может быть что-то посерьезнее: подавленность, травля, трудности, о которых он молчит. Начните не с оценок, а с вопроса, как ему сейчас. Если вместе с учебой изменились сон, настроение или общение, стоит обратиться к психологу.", "lost": "Раньше подростку нравилось учиться, а теперь он не понимает, зачем. Это частая история в подростковом возрасте: то, что раньше делалось ради похвалы и хороших оценок, теперь требует собственного смысла, а его пока нет. Помогает связывать учебу с тем, что важно самому подростку: с его интересами, планами, людьми, которыми он восхищается. И честно говорить, что не все в школе обязано быть интересным.", "over_s": "Подросток берет на себя слишком много и устает. Хорошая учеба часто держится на перфекционизме и страхе подвести. Помогает вместе посмотреть на нагрузку и честно решить, что можно отпустить, и показывать, что ваша любовь не зависит от оценок. Если усталость не проходит даже после отдыха, стоит обратить внимание на сон и состояние в целом.", "i_none": "Вам кажется, что подростку ничего не интересно. По нашему опыту, интерес чаще всего есть, но он скрыт или неочевиден для родителей, а иногда и для самого подростка: в том, что он смотрит, о чем спорит с друзьями, во что залипает. А бывает, что «ничего не хочется» говорит об усталости и упадке сил. Понаблюдайте: это правда отсутствие интереса или отсутствие энергии? Если подросток давно ни от чего не загорается, плохо спит или выглядит подавленным, стоит обратиться к психологу.", "i_gadgets": "Подросток много времени проводит в гаджетах. Современные подростки вообще много в них живут: в этом возрасте телефон часто и есть главное место жизни. Там друзья, юмор, музыка… Целый большой мир. Вместо того чтобы агрессивно бороться с экраном, попробуйте сначала в него заглянуть: попросите показать, что подросток смотрит, во что играет, и спросите, что ему в этом нравится. За «просто листает» могут прятаться вполне конкретные интересы.", "i_nodev": "Похоже, подросток не стремится развиваться и пробовать новое. За этим может стоять разное. Бывает, что новое пугает: страшно оказаться неумелым, особенно на глазах у сверстников. А бывает ступор перед слишком большим выбором: мы живем в мире изобилия, и проще не выбирать ничего, чем перебирать бесконечные варианты. Для подростков последних лет это очень знакомая история. Помогает, когда пробовать можно без оценки и без правила «раз начал, доводи до конца», когда вариантов немного и когда вы сами пробуете что-то новое и не стесняетесь быть новичком.", "i_drop": "Подросток загорается и быстро бросает. Для этого возраста это нормально: так он узнает, что ему подходит, а что нет, и каждое «попробовал и бросил» дает ему знание о себе. Можно спросить не «почему опять бросил?», а «что ты про себя понял, пока этим занимался?».", "i_shallow": "Интересы у подростка есть, но все по чуть-чуть, по верхам. Широкий круг интересов в этом возрасте скорее ресурс, чем проблема: глубина обычно приходит позже, когда что-то по-настоящему зацепит. Обратите внимание, к чему подросток возвращается снова и снова: возможно, там и прячется будущее увлечение.", "i_empty": "Интересы подростка кажутся вам пустыми. Это очень частое чувство: мир подростков устроен иначе, чем наш, и его ценность не всегда видна со стороны. Попробуйте на время отложить оценку и разобраться: что именно его в этом цепляет? Что он там умеет и чему учится? Попросите подростка посоветовать вам фильм, дать послушать любимые песни, научить вас своей игре или рассказать, что в ней интересного. Иногда за «бессмысленным» видео или игрой стоят вполне серьезные интересы.", "agrees": "Подросток соглашается на все, что вы предлагаете, но без огня. Возможно, ему проще согласиться, чем искать свое или спорить. А возможно, это ступор перед выбором. Здесь уместен вопрос: умеет ли подросток выбирать? Как много решений он принимает в своей жизни сам и какого они уровня? Попробуйте реже предлагать готовые варианты, чаще спрашивать: «А чего хочется тебе?» и выдерживать паузу, если ответ придет не сразу.", "noNo": "Подросток соглашается на все и не умеет отказываться, даже когда ему неинтересно. Важно понять, с кем это происходит: соглашается ли он со всем только дома, только с друзьями или вообще с кем угодно. За этим может стоять разное: ступор перед выбором, ощущение, что отказываться небезопасно, или что-то еще. Если подросток не умеет говорить «нет» почти никому, это хороший повод обратиться к психологу, и подростку, и вам. А дома можно начать с малого: показывать, что с вами можно не согласиться и за это ничего не будет, и давать выбор там, где «нет» вас вполне устроит.", "over": "Подросток берет на себя слишком много и устает. Важно, чтобы он умел не только начинать, но и останавливаться и расставлять приоритеты. Помогите ему посмотреть на неделю целиком: что из этого правда важно ему самому, а что делается «потому что надо». И попробуйте вместе понять, почему он берет так много: ради чего и ради кого. И замечайте, остается ли у него время просто ничего не делать.", "s_no": "Подросток не хочет учиться. За «не хочу» может стоять очень разное: усталость, трудности с конкретными предметами, накопившиеся пробелы, долгая история неуспеха, конфликт в классе или с учителем. А может быть потеря смысла: зачем стараться, если есть нейросеть в телефоне? Попробуйте выяснить, что именно мешает, не с позиции «надо», а с интересом: «Что в учебе сейчас самое тяжелое?»", "s_dislike": "Подростку не нравится учиться. Можно спросить: а что именно не нравится? Предметы, учителя, формат, атмосфера в классе? Часто оказывается, что не нравится не учеба вообще, а что-то конкретное, и с этим уже можно работать.", "s_why": "Подросток не понимает, зачем вообще учиться. Это резонный вопрос: зачем химия будущему писателю, физика будущей актрисе, а литература будущему инженеру? Объяснить это непросто даже многим учителям. Поэтому важно не отмахиваться ответом «потому что надо», а признать, что вопрос имеет смысл. Расскажите, зачем учеба была нужна вам и что пригодилось на самом деле. А если у вас самих нет готового ответа, исследуйте вместе: что дают те или иные знания, какие навыки и способы думать они развивают, как связаны с тем, что важно самому подростку.", "s_force": "Подросток учится через силу или из-под палки. Это тяжело для вас обоих. Если учеба держится только на вашем контроле, подросток привыкает учиться для вас, а не для себя. Попробуйте передать ему ответственность за одну небольшую часть учебы и посмотреть, что получится."};
 function motCalm(){const m=motSub();const a=[];if(m.iok)a.push(MOT_OK.i);if(m.sn)a.push(MOT_OK.sn);if(m.sl)a.push(MOT_OK.sl);return a.join('</p><p>');}
-const HELP={"future": "С выбором будущего тьютор работает и с подростком, и с родителями: помогает подростку разобраться, чего он хочет и какие есть пути, а вам перестать быть единственным двигателем процесса. На бесплатной консультации разберем вашу ситуацию и подскажем, с чего начать.", "motivation": "Интересы и учеба — одно из главных полей работы тьютора. Как правило, эта работа ведется со всей семьей. Отдельно встречи с подростком: для исследования себя, своих интересов, личных целей и смыслов. И отдельно с родителями: чтобы выстроить в семье среду, которая поддерживает самостоятельность и осознанность подростка. На бесплатной консультации разберемся, что происходит именно у вас.", "responsibility": "Передавать ответственность проще, когда есть понятный план: какие зоны уже у подростка, что передавать дальше и как договориться о правилах. Тьютор помогает выстроить этот план вместе с семьей и поддерживает, пока новые договоренности приживаются. На бесплатной консультации подскажем, с чего начать."};
+const HELP={"future": "С выбором будущего тьютор работает и с подростком, и с родителями: помогает подростку разобраться, чего он хочет и какие есть пути, а вам перестать быть единственным двигателем процесса. На бесплатной консультации разберем вашу ситуацию и подскажем, с чего начать.", "interests": "Интересы одно из главных полей работы тьютора. Как правило, эта работа ведется со всей семьей. Отдельно встречи с подростком: для исследования себя, своих интересов, личных целей и смыслов. И отдельно с родителями: чтобы выстроить в семье среду, которая поддерживает самостоятельность и осознанность подростка. На бесплатной консультации разберемся, что происходит именно у вас.", "study": "С учебной мотивацией тьютор работает со всей семьей: помогает подростку найти в учебе свой смысл и опору, а родителям перестать быть единственным двигателем процесса и выйти из роли контролера. На бесплатной консультации разберемся, что стоит за ситуацией именно у вас.", "responsibility": "Передавать ответственность проще, когда есть понятный план: какие зоны уже у подростка, что передавать дальше и как договориться о правилах. Тьютор помогает выстроить этот план вместе с семьей и поддерживает, пока новые договоренности приживаются. На бесплатной консультации подскажем, с чего начать."};
 const hl=t=>{if(!t||t[0]==='<')return t;const m=t.match(/^(.+?[.?!])(\s|$)/);return m?'<span class="ans">'+m[1]+'</span>'+t.slice(m[1].length):t;};
 const para=(t,h)=>'<div class="para">'+(h?hl(t):t)+'</div>';
 function blockFeedback(b,contact,r){
@@ -857,20 +1001,24 @@ function blockFeedback(b,contact,r){
   const sec=(lbl,arr,h)=>arr.length?`<div class="sec">${lbl?'<div class="lbl">'+lbl+'</div>':''}${arr.map(p=>para(p,h)).join('')}</div>`:'';
   if(b.skipped)return `<div class="rb topic">${head('пропущена')}<div class="sec"><div class="para">Эту тему вы пропустили. Если захотите, к ней можно вернуться.</div>
     <div class="para"><button class="btn link" data-ret="${b.id}">Пройти эту тему</button></div></div></div>`;
-  if(b.calm)return `<div class="rb topic">${head('устойчивая зона','ok')}${sec('',[(b.id==='motivation'?motCalm():b.calmTxt)+' Вы можете собой гордиться: за этим стоит большая работа, и мы очень за вас рады.'])}</div>`;
+  if(b.calm)return `<div class="rb topic">${head('устойчивая зона','ok')}${sec('',[(b.id==='study'?(motSub().sl?MOT_OK.sl:MOT_OK.sn):b.calmTxt)+' Вы можете собой гордиться: за этим стоит большая работа, и мы очень за вас рады.'])}</div>`;
   b.film=FILM[b.id];
   const marked=[],pos=[],talk=[],need=[];
-  if(b.id==='motivation'){(ans.motivation_s||[]).forEach(v=>{if(MOT_OPT[v])marked.push(MOT_OPT[v]);});
-    const m=motSub();if(m.iok)marked.push(MOT_OK.i);if(m.sn)marked.push(MOT_OK.sn);if(m.sl)marked.push(MOT_OK.sl);}
+  if(b.id==='interests'||b.id==='study'){(ans[b.id+'_s']||[]).forEach(v=>{if(MOT_OPT[v])marked.push(MOT_OPT[v]);});
+    const m=motSub();if(b.id==='interests'&&m.iok)marked.push(MOT_OK.i);if(b.id==='study'&&m.sn)marked.push(MOT_OK.sn);if(b.id==='study'&&m.sl)marked.push(MOT_OK.sl);}
   let P=b.P.slice(0,2);if(P.includes('O')&&P.includes('W'))P=['OW'];
+  let posSec=null;
   P.forEach(p=>{if(POS_FB[p])pos.push(POS_FB[p]);});
+  {const o=ownTxt(b.id+'_p');if(o)pos.push(ownLine('Вы описали свою позицию своими словами:',o));}
+  {const o=ownTxt(b.id+'_s');if(o)marked.push(ownLine('Вы написали своими словами:',o));}
   if(RF_FB[b.rf]){talk.push(RF_FB[b.rf]);if(['conflict','silent','leaves','tense'].includes(b.rt))talk.push(TONE_FB[b.rt](b,contact,1));}
   else if(TONE_FB[b.rt])talk.push(TONE_FB[b.rt](b,contact,0));
   const dk=(b.d==='info'&&b.id!=='future')?'norm':b.d;
+  {const o=ownTxt(b.id+'_d');if(o)need.push(ownLine('Вы написали:',o));}
   if(DEF_FB[dk])need.push(DEF_FB[dk]);
   const isHard=r&&r.hard&&r.hard.id===b.id;
   const help=(r&&!r.red&&HELP[b.id])?`<div class="sec help"><div class="lbl">Как мы можем помочь</div><div class="para">${HELP[b.id]}</div><a class="btn warm" href="#" data-free>Записаться на бесплатную консультацию</a></div>`:'';
-  return `<div class="rb topic">${head(isHard?'самая напряженная тема':'')}${sec('Что вы отметили',marked,1)}${sec('Ваша позиция',pos,1)}${sec('Как идут разговоры',talk,1)}${sec('Чего вам не хватает',need,1)}${help}</div>`;
+  return `<div class="rb topic">${head(isHard?'самая напряженная тема':'')}${sec('Что вы отметили',marked,1)}${posSec!==null?posSec:sec('Ваша позиция',pos,1)}${sec('Как идут разговоры',talk,1)}${sec('Чего вам не хватает',need,1)}${help}</div>`;
 }
 
 function renderResult(sc){
@@ -882,25 +1030,79 @@ function renderResult(sc){
     if(rl)t+=' '+(ps?rl[0]+' '+rl[1]:rl[1][0].toUpperCase()+rl[1].slice(1))+'.';
     hard=`<p>${t} Ниже, в блоке «По темам», мы разобрали, что с этим можно делать.</p>`;}
   else hard='<p>Особых точек напряжения сейчас не видно. Похоже, у вас спокойный период, и это время хорошо использовать, чтобы укрепить то, что уже работает.</p>';
-  const own=r.blocks.filter(b=>b.act&&b.a==='other').length;
+  const own=r.blocks.filter(b=>b.act&&b.aL.includes('other')).length;
   const W=r.anxStrong?'в нескольких темах':(r.anxWhere[0]?'в теме <span class="semi">'+r.anxWhere[0]+'</span>':'');
   let anxHtml=r.anx?`<p>${ANX[r.anx](W)}</p>`:'';
-  if(own)anxHtml+=`<p>${r.anx?'А еще вы описали свою тревогу своими словами. ':'Вы описали свою тревогу своими словами. '}Любое переживание за ребенка имеет право быть. Попробуйте спросить себя: что именно меня беспокоит? Чего я боюсь? Что здесь зависит от меня? И хорошо, если рядом есть человек, который выслушает вас без оценок и побудет с вами в этом: с такими переживаниями не нужно оставаться одному.</p>`;
-  const allNone=r.blocks.filter(b=>b.a).length>0&&r.blocks.filter(b=>b.a).every(b=>b.a==='none');
-  const answered=r.blocks.filter(b=>b.a&&b.a!=='none'&&b.a!=='other').length;
+  const ownA=r.blocks.filter(b=>b.act).map(b=>{const o=ownTxt(b.id+'_a');return o?'<span class="own">«'+o+'»</span> (в теме <span class="semi">'+b.acc+'</span>)':'';}).filter(Boolean);
+  if(own)anxHtml+=`<p>${ownA.length?'Вы написали: '+ownA.join('; ')+'.</p><p>':''}${r.anx?'А еще вы описали свою тревогу своими словами. ':'Вы описали свою тревогу своими словами. '}Любое переживание за ребенка имеет право быть. Попробуйте спросить себя: что именно меня беспокоит? Чего я боюсь? Что здесь зависит от меня? И хорошо, если рядом есть человек, который выслушает вас без оценок и побудет с вами в этом: с такими переживаниями не нужно оставаться одному.</p>`;
+  const allNone=r.blocks.filter(b=>b.a).length>0&&r.blocks.filter(b=>b.a).every(b=>b.aL.every(a=>a==='none'));
+  const answered=r.blocks.filter(b=>b.aL.some(a=>a!=='none'&&a!=='other')).length;
   if(!anxHtml)anxHtml=(allNone||answered<2)?'<p>Похоже, сейчас ничего из перечисленного вас особенно не тревожит. Это ваша устойчивость, и она тоже опора: для вас и для подростка, которому спокойнее рядом со спокойным взрослым.</p>':'<p>В разных темах вас тревожат разные вещи: '+anxList()+'. Ни одна не звучит ярче других, поэтому выделить главную сложно. Это нормально: у каждой темы свои причины. Посмотрите на этот список: какая из тревог откликается вам сильнее всего прямо сейчас? С нее и можно начать. А если хочется разобраться вместе, приходите на бесплатную консультацию: поговорим про вашу ситуацию и подскажем, как с ней быть, чем можем помочь мы, кто еще может помочь и что вы можете сделать сами.</p>';
   function anxList(){const N={rel:'страх за отношения',wellbeing:'тревога за состояние подростка',guilt:'чувство вины',future:'тревога за будущее',world:'тревога неопределенности',eval:'оглядка на других'};
-    return r.blocks.filter(b=>b.act&&N[b.a]).map(b=>N[b.a]+' (в теме <span class="semi">'+b.acc+'</span>)').join(', ');}
+    return r.blocks.filter(b=>b.act).flatMap(b=>b.aL.filter(a=>N[a]).map(a=>N[a]+' (в теме <span class="semi">'+b.acc+'</span>)')).join(', ');}
   let stepKeys=[r.contact!=='alive'?'contact':(r.hard?r.hard.id:'calm')];
-  if(stepKeys[0]==='motivation'){stepKeys=[];if(r.mot.int||!r.mot.study)stepKeys.push('motivation');if(r.mot.study)stepKeys.push('study');}
+
   const of=offer(r);
-  const mk=ans._link?[]:marked();
+  const mk=ans._link?LINK_K.filter(v=>RISKS[v]):marked();
   const specHtml=mk.length?`<div class="res-block"><div class="redbox"><div class="rt">К кому обратиться</div>
       <p>Лучше перестраховаться и убедиться, что все в порядке, чем пропустить момент: многие состояния, если их вовремя не заметить, со временем становятся тяжелее.</p>
-      <p style="margin-top:8px">К любому специалисту <span class="semi">сначала можно сходить самим</span>: описать ситуацию, обсудить свою тревогу и получить рекомендации, нужно ли и как привести подростка хотя бы на первую встречу. Специалист подскажет, как заговорить с ребенком и как не потерять время.</p>
-      <p style="margin-top:8px">Если ситуация острая, не ждите: обращайтесь в экстренные службы вашей страны и города. А если вам сложно найти подходящего специалиста там, где вы живете, <a href="#" data-help>напишите нам</a>, и мы подскажем, куда можно обратиться.</p>
-      <div style="margin-top:14px">${mk.map(v=>{const o=RISKS[v];return `<div class="spec"><div class="w">Вы отметили: ${o.t}</div><div class="who">${o.who}</div><p>${o.how}</p></div>`;}).join('')}</div></div></div>`:'';
-  const linkSpec=(ans._link&&(r.red||r.grey))?`<div class="res-block"><div class="redbox"><div class="rt">К кому обратиться</div><p>Когда вы проходили опросник, вы отмечали признаки, с которыми стоит обратиться к специалисту. Подробные подсказки по ним в ссылку не сохраняются: так ваши ответы о рисках остаются только у вас. Если ситуация острая, обращайтесь в экстренные службы вашей страны и города. А если сложно найти специалиста, <a href="#" data-help>напишите нам</a>.</p></div></div>`:'';
+      <p style="margin-top:8px">К любому специалисту <span class="semi">сначала можно сходить самим</span>: описать ситуацию, обсудить свою тревогу и получить совет, нужно ли и как привести подростка на первую встречу. Специалист подскажет, как заговорить с ребенком и как не потерять время.</p>
+      <p style="margin-top:8px">Если ситуация критическая, не ждите: обратитесь в экстренные службы вашего города и страны.</p>
+      <div style="margin-top:14px">${mk.map(v=>{const o=RISKS[v];return `<div class="spec"><div class="w">Вы отметили: «${o.t}»</div>${whoHtml(v)}<p>${o.how}</p></div>`;}).join('')}</div></div></div>`:'';
+  const linkSpec=(ans._link&&(r.red||r.grey)&&!mk.length)?`<div class="res-block"><div class="redbox"><div class="rt">К кому обратиться</div><p>Когда вы проходили опросник, вы отмечали признаки, с которыми стоит обратиться к специалисту. Подробные подсказки по ним в ссылку не сохраняются: так ваши ответы о рисках остаются только у вас. Если ситуация острая, обращайтесь в экстренные службы вашей страны и города.</p></div></div>`:'';
+  const early=r.red&&BLOCKS.every(b=>ans[b.id+'_skip']);
+  if(early){
+    sc.innerHTML=`
+    <div class="res-head">Ваш результат</div>
+    <h1 style="margin-top:6px">Я и мой подросток</h1>
+    <div class="h1sub">чекап для растерянных родителей</div>
+    <div class="care" style="margin-top:20px"><p><span class="semi">Сначала о главном.</span> Вы отметили признаки тревожных ситуаций, в связи с которыми лучше не откладывать обращение к специалисту. Ниже рекомендации, с чего начать и к кому обратиться.</p></div>
+    ${(specHtml+linkSpec).replace('<div class="rt">К кому обратиться</div>','<div class="rt">Рекомендации</div>')}
+    ${mk.length?nextSteps(mk):''}
+    <div class="res-block"><div class="rt">Остальные темы</div><div class="rb"><p>Вопросы о будущем, мотивации и самостоятельности вы пока не проходили. Сейчас на первом месте психическое состояние и безопасность вашего подростка. Остальные темы второстепенны, пока самая острая ситуация не разрешится.</p><p>То, что вы отметили, почти наверняка влияет и на другие сферы: как подросток общается, учится, живет обычной жизнью и думает о будущем. Когда ситуация изменится к лучшему, вы всегда сможете вернуться к тесту и получить подробные итоги по всем темам.</p></div></div>
+    <div class="center noprint" style="display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:22px">
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="pdf" type="button">Скачать в PDF</button><a class="btn" href="#" id="tobot">${TG?'Вернуться в бот':'Перейти в бот'} <span class="arrow"></span></a></div>
+      <a href="#" id="cont" class="linkbtn">Вернуться к прохождению теста</a></div>`;
+    sc.innerHTML=T(sc.innerHTML);
+    sc.querySelector('#pdf').onclick=()=>{if(TG){try{TG.openLink(printUrl(r));return;}catch(e){}}try{window.print();}catch(e){}};
+    sc.querySelector('#tobot').onclick=e=>{e.preventDefault();openBot(r);};
+    sc.querySelector('#cont').onclick=e=>{e.preventDefault();BLOCKS.forEach(b=>ans[b.id+'_skip']=false);go(steps.findIndex(s=>s.type==='part'&&s.block===BLOCKS[0].id));};
+    sendStats(r);return;
+  }
+  if(r.red){
+    anxHtml=anxHtml.replace(/у каждой темы свои причины\..*?<\/p>/,'у каждой тревоги свои причины.</p>');
+    const strip=h=>h.replace(/[^.!?>]*(консультац|подписывайт|вебинар|сопровожден|мини-практик|шаблон|приходите)[^.!?<]*[.!?]\s*/gi,'');
+    sc.innerHTML=`
+    <div class="res-head">Ваш результат</div>
+    <h1 style="margin-top:6px">Я и мой подросток</h1>
+    <div class="h1sub">чекап для растерянных родителей</div>
+    <div class="care" style="margin-top:20px"><p><span class="semi">Сначала о главном.</span> Вы отметили признаки тревожных ситуаций, в связи с которыми лучше не откладывать обращение к специалисту. Ниже рекомендации, с чего начать и к кому обратиться.</p></div>
+    ${(specHtml+linkSpec).replace('<div class="rt">К кому обратиться</div>','<div class="rt">Рекомендации</div>')}
+    ${mk.length?nextSteps(mk):''}
+    <div class="res-block"><div class="rt">Итоги по остальным темам</div><div class="rb"><p>Вы прошли тест до конца, и ниже итоги по остальным темам. Читайте их с поправкой: то, что вы отметили, почти наверняка влияет и на них, поэтому картина может быть неточной. Лучше вернуться к ним, когда самая острая ситуация разрешится.</p></div></div>
+    <details class="rest"><summary>Показать итоги по остальным темам</summary>
+${strip(`    <div class="res-block"><div class="rt">Ваш контакт</div><div class="rb"><span class="pill">${c.pill}</span><p>${c.txt}</p></div></div>
+    <div class="res-block"><div class="rt">Ваша опора</div><div class="rb">${r.strengths.map(s=>'<p>'+s+'</p>').join('')}</div></div>
+    <div class="res-block"><div class="rt">Что сейчас мешает</div><div class="rb">${hard}</div></div>
+    <div class="res-block"><div class="rt">Что тревожит на самом деле</div>${anxHtml.includes('ничего из перечисленного')?'':'<p class="hyp" style="margin:0 0 8px">Это не утверждение, а одна из гипотез. Примерьте ее на себя и поразмышляйте: про вас это или нет?</p>'}<div class="rb">${anxHtml}</div></div>
+    <div class="res-block"><div class="rt">По темам</div>${r.blocks.map(b=>blockFeedback(b,r.contact,r)).join('')}</div>
+`)}    </details>
+    <div class="center noprint" style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:26px">
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="pdf" type="button">Скачать в PDF</button><a class="btn ghost" href="#" data-bot>Перенести итоги в бот</a></div>
+      <a class="btn" href="#" id="tobot">${TG?'Вернуться в бот без итогов':'Перейти в бот без итогов'} <span class="arrow"></span></a>
+      ${TG?'<p class="tiny" style="margin:0">PDF откроется в браузере телефона: там его можно сохранить.</p>':''}</div>`;
+    sc.innerHTML=T(sc.innerHTML);
+    const det=sc.querySelector('details.rest');
+    sc.querySelector('#pdf').onclick=()=>{if(TG){try{TG.openLink(printUrl(r));return;}catch(e){}}if(det)det.open=true;try{window.print();}catch(e){}};
+    window.addEventListener('beforeprint',()=>{const d=document.querySelector('details.rest');if(d)d.open=true;});
+    if(/[?&]print=1/.test(location.search)&&det)det.open=true;
+    sc.querySelector('#tobot').onclick=e=>{e.preventDefault();if(TG){try{TG.close();return;}catch(x){}}tgOpen('https://t.me/'+BOT);};
+    sc.querySelectorAll('[data-bot]').forEach(a=>a.onclick=e=>{e.preventDefault();openBot(r);});
+    sc.querySelectorAll('[data-p]').forEach(a=>a.onclick=e=>{e.preventDefault();botLink(a.dataset.p);});
+    sc.querySelectorAll('[data-ret]').forEach(btn=>btn.onclick=()=>{const id=btn.dataset.ret;ans[id+'_skip']=false;ans._ret=id;
+      go(steps.findIndex(s=>s.type==='part'&&s.block===id));});
+    sendStats(r);return;
+  }
   sc.innerHTML=`
     <div class="res-head">Ваш результат</div>
     <h1 style="margin-top:6px">Я и мой подросток</h1>
@@ -929,7 +1131,7 @@ function renderResult(sc){
 `;
   sc.innerHTML=T(sc.innerHTML);
   sc.querySelectorAll('[data-bot]').forEach(a=>a.onclick=e=>{e.preventDefault();openBot(r);});
-  sc.querySelector('#pdf').onclick=()=>{if(TG){try{TG.openLink(PAGE+'?r='+botCode(r)+'&print=1');return;}catch(e){}}
+  sc.querySelector('#pdf').onclick=()=>{if(TG){try{TG.openLink(printUrl(r));return;}catch(e){}}
     try{window.print();}catch(e){toast('Не получилось. Перенесите итоги в бот');}};
   sendStats(r);
   sc.querySelectorAll('[data-p]').forEach(a=>a.onclick=e=>{e.preventDefault();botLink(a.dataset.p);});
@@ -946,7 +1148,7 @@ function renderResult(sc){
 }
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800);}
 let PRINT=false;
-(function(){try{const u=new URLSearchParams(location.search);const q=u.get('r');PRINT=u.get('print')==='1';
+(function(){try{const u=new URLSearchParams(location.search);const q=u.get('r');PRINT=u.get('print')==='1';LINK_K=(u.get('k')||'').split('.').filter(Boolean);
   if(q){const a=decAns(q);if(a){ans=a;hist=[];i=RESULT_I;}}}catch(e){}})();
 render();cloudLoad();
 if(PRINT&&i===RESULT_I)setTimeout(()=>{try{window.print();}catch(e){}},900);
